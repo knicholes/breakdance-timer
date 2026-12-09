@@ -47,6 +47,9 @@ Printed pilots are slightly undersize. For M3 machine screws:
 4. **Battery:** into the lid cradle (foam tape stops rattles); lead exits the cradle's left notch.
 
 ## 5. Wire the Electronics
+
+> **Tip:** All `-ND` part numbers below are DigiKey SKUs (`hardware/bom.csv`) and can be ordered together in one batch by copy-pasting the quick-add list in `README.md`.
+
 Terminal block order: `Neo`, `G`, `5V`, `Btn`, `+`, `−`.
 1. **LED strip (`1597-1672-ND`):** cut off the Grove plug, pass the wires in through the bottom notch, and clamp **Red → `5V`**, **Black → `G`**, **Yellow → `Neo`**. Trim and cap White. A dab of hot glue at the notch acts as strain relief.
 2. **Speaker (`1669`):** cut off the plug, trim leads to ~100 mm, clamp into `+` and `−`.

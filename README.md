@@ -29,11 +29,27 @@ Orbit the model, drag the explode slider to pull the lid, button and speaker apa
 
 Full list with screws and notes: [`hardware/bom.csv`](hardware/bom.csv).
 
+### Ordering Parts (Quick DigiKey Cart)
+
+All the electronics in `hardware/bom.csv` can be ordered together in one shipment from [DigiKey](https://www.digikey.com/) without hunting down parts one by one. Open a DigiKey shopping cart, scroll to the **cart quick-add / paste box**, and copy-paste this list:
+
+```text
+1,1528-5768-ND
+1,1528-2413-ND
+1,1597-1672-ND
+1,1528-1847-ND
+1,1528-1840-ND
+1,1528-2667-ND
+2,920044-23-ND
+```
+
+> **Notes:** The last line (`2,920044-23-ND`) is optional. Include it only if you want crimpable `0.250"` quick-connects for the button's built-in LED tabs (instead of soldering directly or leaving the button unlit). The generic screws (`M3 x 10mm` flat-head, `M3` speaker screws, `M2.5 x 6mm`) are listed in `hardware/bom.csv`.
+
 ## Repository Layout
 
 * `hardware/cad/`: print-ready STLs (`enclosure_body_v2_PRINT.stl`, `enclosure_lid_PRINT.stl`), editable STEP files, and the CadQuery source in `source/`. The enclosure is 140 × 106 × 72 mm and prints without supports.
 * `hardware/lasercut/`: 3 mm laser-cut layout (320 × 265 mm) for plywood or acrylic.
-* `hardware/bom.csv`: bill of materials, including screws.
+* `hardware/bom.csv`: bill of materials with DigiKey SKUs, part numbers, quantities and screws.
 * `docs/ASSEMBLY.md`: printing, hole prep, mounting and wiring.
 * `docs/USER_MANUAL.md`, `docs/Breakdance_Timer_User_Manual.pdf` and its editable HTML source: operating guide, settings mode, battery safety.
 * `docs/assembly/`: interactive 3D assembly page.
