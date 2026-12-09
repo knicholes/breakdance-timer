@@ -1,0 +1,10 @@
+Item,Category,Manufacturer,Mfr Part Number,Distributor SKU,Qty,Key Specs,Notes
+RP2040 Prop-Maker Feather,Controller & Audio,Adafruit,5768,1528-5768-ND,1,"RP2040, 3W I2S amp, 5V NeoPixel port, USB-C LiPo charger",Mounts on M2 standoffs; has EXTERNAL_POWER low-power shutoff
+60mm Red Arcade Button,Input,Adafruit,1190,1528-2413-ND,1,"60mm dome, 24.5mm hole, 52.5mm stem, 5V-12V LED",Single-button turn starter and mid-turn handoff
+30-LED 5V LED Strip (1m),Visual Indicator,Seeed Studio / Grove,WS2813 30 LED 1m,1597-1672-ND,1,"1m, 30 LEDs, 5V waterproof, pre-wired",Connect Red->5V, Black->G, Yellow->Neo; cap/trim unused 4th wire
+Enclosed Speaker (3W 4 Ohm),Audio Output,Adafruit,1669,1528-1847-ND,1,"70x30x17mm, 24x64mm M3 holes, 2-pack",Use 1 speaker for + and - terminals; keep 2nd as spare
+3.7V 2500mAh LiPo Battery,Power,Adafruit,328,1528-1840-ND,1,"51x65x8mm, 3.7V 2500mAh, JST-PH",Adafruit polarity; plugs directly into Feather JST port
+0.187in Quick-Connect Wires,Wiring,Adafruit,3835,1528-2667-ND,1,"10-pack, 0.187in female spades, JST end",Snip JST end and wire COM/NO to G and Btn terminals
+0.250in Female Quick-Connects,Wiring (Optional),3M,FDI18-250Q,920044-23-ND,2,"0.250in insulated female spade, 18-22 AWG",Optional for button LED tabs with 20 AWG stranded hookup wire
+M2 x 6mm Standoffs & Screws,Hardware,Generic,M2x6-Kit,N/A,4,"M2 thread, 6mm standoff height",Mounts Prop-Maker Feather to lid (or use M2-to-M3 adapter if lid is M3-tapped)
+M3 x 10mm Screws,Hardware,Generic,M3x10-Screw,N/A,8,"M3 thread, 10mm length",4 for speaker mounting + 4 for lid fastening
