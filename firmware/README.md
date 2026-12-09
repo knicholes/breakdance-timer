@@ -15,3 +15,5 @@ CIRCUITPY/
 2. Copy this folder's contents to `CIRCUITPY`. If you're on a different CircuitPython version, replace `lib/neopixel.mpy` with the one from the matching [library bundle](https://circuitpython.org/libraries).
 
 Settings (brightness, volume, turn length) are saved to `microcontroller.nvm`, so they survive power-off. Custom sounds must be **mono, 22,050 Hz, 64–128 kbps CBR MP3**. If a file is missing, the firmware falls back to synthesized tones.
+
+The included voices (`voices/`) and sound effects (`sfx/`) were generated using [ElevenLabs](https://elevenlabs.io/) (paid subscription).

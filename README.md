@@ -53,7 +53,7 @@ All the electronics in `hardware/bom.csv` can be ordered together in one shipmen
 * `docs/ASSEMBLY.md`: printing, hole prep, mounting and wiring.
 * `docs/USER_MANUAL.md`, `docs/Breakdance_Timer_User_Manual.pdf` and its editable HTML source: operating guide, settings mode, battery safety.
 * `docs/assembly/`: interactive 3D assembly page.
-* `firmware/`: mirrors the `CIRCUITPY` drive: `code.py`, `lib/neopixel.mpy`, `airhorn.mp3`, `sfx/` (9 battle sounds) and `voices/` (18 menu prompts).
+* `firmware/`: mirrors the `CIRCUITPY` drive: `code.py`, `lib/neopixel.mpy`, `airhorn.mp3`, `sfx/` (9 battle sounds) and `voices/` (18 menu prompts) — voices and sound effects generated with [ElevenLabs](https://elevenlabs.io/) (paid subscription).
 * `docs/promo/`: interactive Three.js promo with the mastered soundtrack.
 * `media/promo_video/`: promo video, poster, preview GIF and script.
 
@@ -66,3 +66,5 @@ All the electronics in `hardware/bom.csv` can be ordered together in one shipmen
 ## License
 
 MIT License. See `LICENSE`.
+
+The voices and sound effects (in `firmware/voices/`, `firmware/sfx/`, and `docs/promo/audio/`) were generated using [ElevenLabs](https://elevenlabs.io/) (paid subscription).

@@ -1,6 +1,6 @@
 # Assembly Guide
 
-Interactive 3D assembly view: [`docs/assembly/index.html`](assembly/index.html) (explode slider, tap any part for its spec, wiring shown).
+Interactive 3D assembly view: [open live 3D viewer](https://knicholes.github.io/breakdance-timer/assembly/) (source: [`docs/assembly/index.html`](assembly/index.html) — explode slider, tap any part for its spec, wiring shown).
 
 ## 1. Make the Enclosure
 
