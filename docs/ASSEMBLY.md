@@ -1,20 +1,66 @@
 # Assembly Guide
 
-## 1. Choose Your Enclosure Method
-* **3D Printed (PETG or PLA+):** Print `hardware/cad/breakdance_timer_body.stl` and `hardware/cad/breakdance_timer_lid.stl` face-down with **0% supports**, **4 perimeters**, and **25% infill**.
-* **Laser Cut (3.0 mm Baltic Birch or Cast Acrylic):** Cut `hardware/lasercut/breakdance_timer_lasercut_3mm.svg` at 1:1 scale. Glue the 5 front/side/top/bottom walls together, stack the eight 12x12 mm blocks into four 2-layer corner blocks inside the back corners, and fasten the back lid with M3 screws.
+Interactive 3D assembly view: [`docs/assembly/index.html`](assembly/index.html) (explode slider, tap any part for its spec, wiring shown).
 
-## 2. Wire the Electronics
-1. **LED Strip (`1597-1672-ND`):** Snip the plastic plug off the input end of the Grove WS2813 strip and clamp into the Prop-Maker screw terminals:
-   * **Red (`5V`)** -> `5V`
-   * **Black (`GND`)** -> `G`
-   * **Yellow (`DIN`)** -> `Neo`
-   * **White** -> Trim/cap and leave unconnected.
-2. **Speaker (`1669` / `1528-1847-ND`):** Use one speaker from the set, trim leads to ~100 mm, and clamp into the speaker terminals (`+` and `-`).
-3. **60 mm Arcade Button (`1190` / `1528-2413-ND`):** Attach `0.187"` quick-connect leads (`1528-2667-ND`) to the microswitch `COM` and `NO` lugs, snip the JST end, and clamp into `G` and `Btn`. Optionally wire the button's built-in LED lugs to `5V` and `G` to glow during active turns.
-4. **Battery (`328` / `1528-1840-ND`):** Plug the 3.7V 2500mAh LiPo into the Feather's 2-pin JST port and route the USB-C port to the left-wall cutout.
+## 1. Make the Enclosure
 
-## 3. Load CircuitPython Firmware
+### 3D printed (recommended)
+Print the two files in `hardware/cad/`. Both are already in print orientation, and neither needs supports.
+
+| File | Orientation | Notes |
+|---|---|---|
+| `enclosure_body_v2_PRINT.stl` | Front face down | USB-C cutout bridges 13 mm |
+| `enclosure_lid_PRINT.stl` | Outside face down | Keyhole channels bridge 9.5 mm |
+
+PETG or PLA, 0.2 mm layers, 4 perimeters, 20–25 % infill. Roughly 190 g + 65 g of filament.
+
+Editable STEP files (`enclosure_body_v2.step`, `enclosure_lid.step`, `full_assembly_v2.step`) and the CadQuery source (`hardware/cad/source/`) are included. The STEP files use the X/Y layout below; Z is measured from the back (Z_file = 72 − Z) so the part is not mirrored.
+
+### Laser cut
+Cut `hardware/lasercut/breakdance_timer_lasercut_3mm.svg` at 1:1 from 3.0 mm Baltic birch or cast acrylic. Glue the front and four walls, stack the eight 12 × 12 mm blocks into four 2-layer corner blocks inside the back corners, and fasten the back lid with M3 screws.
+
+## 2. Key Dimensions (140 × 106 × 72 mm)
+X = 0–140 left to right, Y = 0–106 bottom to top, viewed from the front.
+
+| Feature | Spec | Location |
+|---|---|---|
+| Arcade button hole | Ø26 mm (M24 thread) | Front, X 44, Y 62 |
+| Speaker bosses | 4 × Ø2.5 mm pilot, 24 × 64 mm | Front interior, centred X 110, Y 53, behind the grille |
+| Feather standoffs | 4 × 5 mm tall, Ø2.2 mm pilot (M2.5), 45.72 × 17.78 mm | Lid, X 7.5 / 53.22, Y 17 / 34.78 |
+| USB-C cutout | 13 × 8 mm | Left wall, Y 25.9 |
+| Battery cradle | 52 × 62 mm inner, 6 mm walls | Lid |
+| LED strip notch | 12.5 × 9 mm | **Bottom** wall, centred X 70 |
+| Lid screws | 4 × M3 countersunk | X 9 / 131, Y 9 / 97 |
+| Wall keyholes | Ø9 entry, 4.5 mm slot | Lid, X 35 / 105, Y 86–95 (top edge) |
+
+## 3. Prepare the Screw Holes
+Printed pilots are slightly undersize. For M3 machine screws:
+1. Clean each M3 pilot with a **2.5 mm drill**, turned by hand.
+2. Tap with an **M3 × 0.5 tap**, a half turn in and a quarter turn back. Clamp the tap wrench on the tap's square end.
+3. **Speaker bosses are only ~5.5 mm deep** with the front face behind them. Put a tape flag on the tap at 5 mm.
+4. Snug only; plastic threads strip easily. Heat-set inserts (≤5 mm long, ~4.0 mm hole) are an option for a lid you open often.
+
+## 4. Mount the Parts
+1. **Button:** through the front hole, secured with its plastic nut.
+2. **Speaker:** 4 × M3 screws into the front bosses. Screw length = speaker hole depth + 5 mm, no longer.
+3. **Feather:** 4 × M2.5 × 6 mm onto the lid standoffs, USB-C toward the left-wall cutout.
+4. **Battery:** into the lid cradle (foam tape stops rattles); lead exits the cradle's left notch.
+
+## 5. Wire the Electronics
+Terminal block order: `Neo`, `G`, `5V`, `Btn`, `+`, `−`.
+1. **LED strip (`1597-1672-ND`):** cut off the Grove plug, pass the wires in through the bottom notch, and clamp **Red → `5V`**, **Black → `G`**, **Yellow → `Neo`**. Trim and cap White. A dab of hot glue at the notch acts as strain relief.
+2. **Speaker (`1669`):** cut off the plug, trim leads to ~100 mm, clamp into `+` and `−`.
+3. **Arcade button (`1190`):** 0.187" quick-connects (`3835`, JST end snipped) on microswitch `COM`/`NO` → `G` and `Btn`. Optional: button LED tabs (0.250", 3M FDI18-250Q on 20 AWG) → `5V` and `G`.
+4. **Battery (`328`):** plug into the Feather's JST-PH port. Use a JST-PH extension if the lead is short.
+
+`G` carries three wires; if they won't fit, join them with a short pigtail or a lever connector.
+
+The `5V` terminal stays off until firmware sets `EXTERNAL_POWER` (GPIO23) high. On battery it outputs LiPo voltage (3.7–4.2 V), so the strip and button LED run a little dimmer than on USB.
+
+## 6. Close Up
+Fit the lid (its lip locates it inside the body) and fasten with 4 × M3 × 10 flat-head screws.
+
+## 7. Load CircuitPython Firmware
 1. Flash CircuitPython onto the RP2040 Prop-Maker Feather and copy `neopixel.mpy` into `/lib`.
 2. Copy `firmware/code.py` to the `CIRCUITPY` drive root.
-3. Optional: Add a mono (22 kHz or 44.1 kHz, 64-128 kbps) `airhorn.mp3` file to `CIRCUITPY` for custom end-of-turn audio; otherwise the built-in tone cue plays automatically.
+3. Optional: add a mono (22.05 or 44.1 kHz, 64–128 kbps) `airhorn.mp3` to `CIRCUITPY` for a custom end-of-turn sound.
