@@ -1,13 +1,13 @@
 Item,Category,Manufacturer,Mfr Part Number,DigiKey SKU,Qty,Key Specs,Notes
 RP2040 Prop-Maker Feather,Controller & Audio,Adafruit,5768,1528-5768-ND,1,"52.1x22.8x12.2mm; 4x 2.5mm holes on 45.72x17.78mm; RP2040, 3W I2S amp, 5V NeoPixel port, USB-C LiPo charger",Mounts on the lid's 5mm printed standoffs with M2.5 screws; EXTERNAL_POWER (GPIO23) switches the 5V terminal and amp
 60mm Red Arcade Button,Input,Adafruit,1190,1528-2413-ND,1,"60mm dome, M24 thread, 26mm panel hole, 52.5mm stem with switch, 5V-12V LED",Secured with its own plastic nut; trim anti-rotation pegs if present
-30-LED 5V LED Strip (1m),Visual Indicator,Seeed Studio / Grove,104020108 (WS2813 30 LED/m 1m),1597-1672-ND,1,"1000x12x4mm, 30 LEDs, 5V, IP65",Exits the bottom-wall notch (12.5x9mm); Red->5V, Black->G, Yellow->Neo; cap the unused White wire
+30-LED 5V LED Strip (1m),Visual Indicator,Seeed Studio / Grove,104020108 (WS2813 30 LED/m 1m),1597-1672-ND,1,"1000x12x4mm, 30 LEDs, 5V, IP65","Exits the bottom-wall notch (12.5x9mm); Red->5V, Black->G, Yellow->Neo; cap the unused White wire"
 Enclosed Speaker (3W 4 Ohm),Audio Output,Adafruit,1669,1528-1847-ND,1,"70x30x17mm, 4x 3.1mm holes on 24x64mm, 2-pack",Use 1 speaker on the + and - terminals; keep the 2nd as a spare
 3.7V 2500mAh LiPo Battery,Power,Adafruit,328,1528-1840-ND,1,"50x60x7.3mm, 3.7V 2500mAh, JST-PH",Sits in the lid's 52x62mm cradle; Adafruit polarity; add a JST-PH extension (Adafruit 1131) if the lead won't reach the Feather
 0.187in Quick-Connect Wires,Wiring,Adafruit,3835,1528-2667-ND,1,"10-pack, 0.187in female spades, JST-XH end, 26 AWG",Snip JST end; microswitch COM/NO to G and Btn
 0.250in Female Quick-Connects,Wiring (Optional),3M,FDI18-250Q,920044-23-ND,2,"0.250in insulated female spade, 18-22 AWG",For the button LED tabs with 20 AWG stranded wire (to 5V and G)
 M3 x 10mm Flat-Head Screws,Hardware,Generic,M3x10 countersunk,N/A,4,"M3x0.5, countersunk (flat) head",Lid to body corner posts; tap the 2.5mm pilots M3 first (or self-tap)
-M3 Pan/Socket-Head Screws (speaker),Hardware,Generic,M3 x (hole depth + 5mm),N/A,4,"M3x0.5",Length = speaker hole depth + 5mm max (pilot is 5.5mm deep; longer pierces the front face)
-M2.5 x 6mm Pan-Head Screws,Hardware,Generic,M2.5x6,N/A,4,"M2.5",Feather to lid standoffs (2.2mm pilots)
-M3 x 0.5 Tap + 2.5mm Drill,Tool (Optional),Generic,M3 tap,N/A,1,"2.5mm is the M3 tap drill",Clean and tap printed M3 pilots so machine screws thread in easily
+M3 Pan/Socket-Head Screws (speaker),Hardware,Generic,M3 x (hole depth + 5mm),N/A,4,M3x0.5,Length = speaker hole depth + 5mm max (pilot is 5.5mm deep; longer pierces the front face)
+M2.5 x 6mm Pan-Head Screws,Hardware,Generic,M2.5x6,N/A,4,M2.5,Feather to lid standoffs (2.2mm pilots)
+M3 x 0.5 Tap + 2.5mm Drill,Tool (Optional),Generic,M3 tap,N/A,1,2.5mm is the M3 tap drill,Clean and tap printed M3 pilots so machine screws thread in easily
 Wall Screws,Hardware (Optional),Generic,#8 pan-head or similar,N/A,2,"Head <=8.5mm, shank <=4.3mm",For the two keyhole slots on the lid; leave heads ~3mm proud of the wall
