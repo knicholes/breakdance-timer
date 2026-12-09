@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Breakdance Cypher Turn Timer — Interactive 3D Promo</title>
+<style>
+  :root {
+    --bg: #06080f;
+    --panel: rgba(11, 16, 28, 0.82);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --blue: #0088ff;
+    --green: #00e65b;
+    --yellow: #ffbe00;
+    --red: #ff2e4c;
+    --cyan: #00e5ff;
+    --purple: #b84dff;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    user-select: none;
+  }
+
+  #webgl-container {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Subtle vignette & scanline polish */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 48%, rgba(3,5,10,0.72) 100%);
+  }
+
+  /* 3D-to-2D Callout SVG & Label Layer */
+  #hud-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  #callout-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .callout-card {
+    position: absolute;
+    background: rgba(8, 13, 24, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-left: 4px solid var(--cyan);
+    border-radius: 8px;
+    padding: 8px 12px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    max-width: 270px;
+  }
+
+  .callout-card.right {
+    border-left: 1px solid rgba(56, 189, 248, 0.45);
+    border-right: 4px solid var(--cyan);
+    text-align: right;
+  }
+
+  .callout-tag {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 2px;
+  }
+
+  .callout-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.15;
+  }
+
+  .callout-sub {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* Kinetic Typography Overlay */
+  #title-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 46px 64px 96px;
+  }
+
+  .top-badge-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(10, 15, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #e2e8f0;
+  }
+
+  .brand-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 12px var(--blue);
+  }
+
+  .status-pill {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(10, 15, 28, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #ffffff;
+    opacity: 0;
+  }
+
+  .kinetic-lower {
+    max-width: 960px;
+  }
+
+  .k-kicker {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 8px;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+  }
+
+  .k-headline {
+    font-size: clamp(38px, 4.6vw, 68px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 6px 32px rgba(0, 0, 0, 0.92);
+    margin: 0;
+    opacity: 0;
+  }
+
+  .k-sub {
+    font-size: clamp(16px, 1.5vw, 22px);
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-top: 10px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+  }
+
+  /* Center Finale Lockup */
+  #finale-card {
+    position: fixed;
+    left: 50%;
+    top: 5.5%;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+    text-align: center;
+    width: 92%;
+    opacity: 0;
+  }
+
+  #finale-card .f-title {
+    font-size: clamp(32px, 3.2vw, 48px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(90deg, #60a5fa, #ffffff, #4ade80);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.85));
+  }
+
+  #finale-card .f-tag {
+    margin-top: 6px;
+    font-size: clamp(14px, 1.3vw, 20px);
+    font-weight: 800;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: #f8fafc;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Launch Overlay (Browser Mode Only) */
+  #launch-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.72), rgba(4, 6, 12, 0.92));
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  #launch-overlay h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  #launch-overlay p {
+    margin: 0;
+    color: #cbd5e1;
+    max-width: 560px;
+    font-size: 16px;
+  }
+
+  .launch-btns {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .btn-primary {
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 16px 34px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0064ff, #9333ea);
+    box-shadow: 0 10px 30px rgba(0, 100, 255, 0.45);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 36px rgba(0, 100, 255, 0.65);
+  }
+
+  .btn-secondary {
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 15px 26px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.7);
+    transition: background 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(30, 41, 59, 0.9);
+  }
+
+  /* Bottom Transport Bar */
+  #transport-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    width: min(860px, calc(100vw - 32px));
+  }
+
+  .t-btn {
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(30, 41, 59, 0.85);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    white-space: nowrap;
+  }
+
+  .t-btn.active {
+    background: linear-gradient(135deg, #0064ff, #06b6d4);
+    border-color: transparent;
+  }
+
+  #scrubber {
+    flex: 1;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  #time-readout {
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    color: #cbd5e1;
+    min-width: 82px;
+    text-align: center;
+  }
+
+  /* Interactive 3D Playground Drawer */
+  #playground-panel {
+    position: fixed;
+    right: 20px;
+    top: 78px;
+    z-index: 15;
+    width: 280px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    backdrop-filter: blur(12px);
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #playground-panel.open {
+    display: flex;
+  }
+
+  .pg-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--cyan);
+  }
+
+  .pg-hint {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .pg-slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .pg-slider-row input {
+    width: 100%;
+    accent-color: #38bdf8;
+  }
+
+  .pg-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .pg-btn {
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(30, 41, 59, 0.85);
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 8px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .pg-btn:hover {
+    background: rgba(51, 65, 85, 0.95);
+  }
+
+  .pg-btn.red {
+    background: rgba(220, 38, 38, 0.85);
+    border-color: rgba(248, 113, 113, 0.45);
+    grid-column: span 2;
+  }
+
+  body.render-mode #launch-overlay,
+  body.render-mode #transport-bar,
+  body.render-mode #playground-panel {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div id="webgl-container"></div>
+<div class="vignette"></div>
+
+<!-- 3D Projected HUD Callouts -->
+<div id="hud-layer">
+  <svg id="callout-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none"></svg>
+  <div id="callout-cards"></div>
+</div>
+
+<!-- Kinetic Typography Overlay -->
+<div id="title-overlay">
+  <div class="top-badge-row">
+    <div class="brand-chip"><span class="brand-dot" id="brand-dot"></span>Breakdance Cypher Timer</div>
+    <div class="status-pill" id="status-pill">READY</div>
+  </div>
+  <div class="kinetic-lower">
+    <div class="k-kicker" id="k-kicker"></div>
+    <h2 class="k-headline" id="k-headline"></h2>
+    <div class="k-sub" id="k-sub"></div>
+  </div>
+</div>
+
+<div id="finale-card">
+  <div class="f-title">Breakdance Cypher Timer</div>
+  <div class="f-tag">Drop In · Step Up · Pass The Floor</div>
+</div>
+
+<!-- Launch Overlay -->
+<div id="launch-overlay">
+  <h1>Breakdance Cypher Timer</h1>
+  <p>Watch the beat-synced 3D product reveal with ElevenLabs hip-hop MC voiceover, or jump straight into the interactive 3D CAD playground.</p>
+  <div class="launch-btns">
+    <button class="btn-primary" id="btn-start-promo">&#9654; Play Promo (With Sound)</button>
+    <button class="btn-secondary" id="btn-start-playground">Explore 3D Model</button>
+  </div>
+</div>
+
+<!-- Transport Bar -->
+<div id="transport-bar">
+  <button class="t-btn" id="btn-play-pause">Pause</button>
+  <button class="t-btn" id="btn-restart">Restart</button>
+  <input type="range" id="scrubber" min="0" max="48" step="0.05" value="0" />
+  <span id="time-readout">00.0 / 48.0s</span>
+  <button class="t-btn" id="btn-mute">Sound On</button>
+  <button class="t-btn" id="btn-toggle-pg">3D Playground</button>
+</div>
+
+<!-- Interactive 3D Playground Panel -->
+<div id="playground-panel">
+  <div class="pg-title">Interactive 3D Lab</div>
+  <div class="pg-hint">Drag to orbit 360&deg;, scroll to zoom, or click the red arcade button directly on the 3D box!</div>
+  <div class="pg-slider-row">
+    <span>X-Ray Shell Transparency: <span id="lbl-xray">0%</span></span>
+    <input type="range" id="sld-xray" min="0" max="1" step="0.01" value="0" />
+  </div>
+  <div class="pg-slider-row">
+    <span>Explode Assembly: <span id="lbl-explode">0%</span></span>
+    <input type="range" id="sld-explode" min="0" max="1" step="0.01" value="0" />
+  </div>
+  <div class="pg-actions">
+    <button class="pg-btn red" id="pg-slap">Slap Red Button (Start / Handoff)</button>
+    <button class="pg-btn" id="pg-warn">5s Freeze Warn</button>
+    <button class="pg-btn" id="pg-end">Time's Up SFX</button>
+    <button class="pg-btn" id="pg-settings">Cycle Settings</button>
+    <button class="pg-btn" id="pg-off">Turn Off</button>
+  </div>
+</div>
+
+<audio id="promo-audio" src="audio/promo_master.mp3" preload="auto"></audio>
+
+<script src="vendor/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const TOTAL_DURATION = 48.0;
+  window.PROMO_DURATION = TOTAL_DURATION;
+
+  const params = new URLSearchParams(window.location.search);
+  const IS_RENDER = params.get("render") === "1";
+  if (IS_RENDER) {
+    document.body.classList.add("render-mode");
+  }
+
+  // Exact cue timestamps from cues.json
+  const CUES = {
+    vo1Start: 0.700,
+    sfxStart: 6.800,
+    vo2Start: 8.434,
+    handoffClick: 10.650,
+    sfxWarn: 14.200,
+    sfxEnd: 17.200,
+    vo3Start: 21.200,
+    vo4Start: 34.096,
+    sfxSaved: 40.994,
+    vo5Start: 42.545
+  };
+
+  // --- THREE.JS SCENE SETUP ---
+  const container = document.getElementById("webgl-container");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x05070e);
+  scene.fog = new THREE.FogExp2(0x05070e, 0.032);
+
+  const camera = new THREE.PerspectiveCamera(
+    38,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+  );
+  camera.position.set(0, 4.2, 14.5);
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    powerPreference: "high-performance",
+    preserveDrawingBuffer: IS_RENDER
+  });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(IS_RENDER ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  container.appendChild(renderer.domElement);
+
+  // --- STUDIO LIGHTING ---
+  const ambient = new THREE.AmbientLight(0x334155, 0.9);
+  scene.add(ambient);
+
+  const keyLight = new THREE.SpotLight(0x60a5fa, 3.2, 40, Math.PI / 4, 0.45, 1.2);
+  keyLight.position.set(-7.5, 10.5, 9.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.width = 2048;
+  keyLight.shadow.mapSize.height = 2048;
+  scene.add(keyLight);
+
+  const rimLight = new THREE.SpotLight(0xc026d3, 2.8, 36, Math.PI / 3, 0.5, 1.2);
+  rimLight.position.set(8.5, 8.0, -7.5);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.95);
+  fillLight.position.set(2.0, 6.0, 10.0);
+  scene.add(fillLight);
+
+  const ledBounceLight = new THREE.PointLight(0x0088ff, 2.2, 16, 1.6);
+  ledBounceLight.position.set(-4.3, 4.0, 1.4);
+  scene.add(ledBounceLight);
+
+  const domeGlowLight = new THREE.PointLight(0xff2244, 0.8, 8, 1.8);
+  domeGlowLight.position.set(-1.3, 3.1, 2.8);
+  scene.add(domeGlowLight);
+
+  // --- TEXTURE HELPERS (NO EXTERNAL ASSETS NEEDED) ---
+  function makeFloorTexture() {
+    const c = document.createElement("canvas");
+    c.width = 1024;
+    c.height = 1024;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#060913";
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    // Subtle cypher rings
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+    ctx.lineWidth = 3;
+    [180, 290, 410].forEach(function (r) {
+      ctx.beginPath();
+      ctx.arc(512, 512, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
+    // Subtle studio grid
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i <= 1024; i += 64) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
+    }
+
+    const grad = ctx.createRadialGradient(512, 512, 20, 512, 512, 480);
+    grad.addColorStop(0, "rgba(0, 100, 255, 0.14)");
+    grad.addColorStop(0.55, "rgba(147, 51, 234, 0.05)");
+    grad.addColorStop(1, "rgba(6, 9, 19, 0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeFrontLabelTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    ctx.clearRect(0, 0, 512, 128);
+    ctx.fillStyle = "rgba(226, 232, 240, 0.72)";
+    ctx.font = "900 34px 'Segoe UI', Arial, sans-serif";
+    ctx.fillText("CYPHER TIMER", 22, 56);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+    ctx.font = "700 18px Consolas, monospace";
+    ctx.fillText("RP2040 PROP-MAKER · 30-LED", 24, 90);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeFeatherTexture() {
+    const c = document.createElement("canvas");
+    c.width = 512;
+    c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#10141d";
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(8, 8, 496, 240);
+    ctx.fillStyle = "#f8fafc";
+    ctx.font = "bold 28px Consolas, monospace";
+    ctx.fillText("ADAFRUIT PROP-MAKER", 95, 62);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 22px Consolas, monospace";
+    ctx.fillText("RP2040  I2S 3W AMP", 110, 100);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "18px Consolas, monospace";
+    ctx.fillText("5V   G   NEO   BTN   +   -", 88, 224);
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function makeBatteryTexture() {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 320;
+    const ctx = c.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 256, 320);
+    grad.addColorStop(0, "#cbd5e1");
+    grad.addColorStop(0.5, "#f1f5f9");
+    grad.addColorStop(1, "#94a3b8");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 320);
+    ctx.fillStyle = "#eab308";
+    ctx.fillRect(0, 0, 256, 36);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 24px 'Segoe UI', sans-serif";
+    ctx.fillText("3.7V LiPo", 66, 130);
+    ctx.font = "900 34px 'Segoe UI', sans-serif";
+    ctx.fillText("2500mAh", 46, 175);
+    ctx.font = "16px Consolas, monospace";
+    ctx.fillText("JST-PH · ZERO-DRAIN", 34, 220);
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function makeGlowSpriteTex() {
+    const c = document.createElement("canvas");
+    c.width = 128;
+    c.height = 128;
+    const ctx = c.getContext("2d");
+    const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, "rgba(255,255,255,1)");
+    g.addColorStop(0.28, "rgba(255,255,255,0.65)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // --- STUDIO FLOOR ---
+  const floorGeo = new THREE.CircleGeometry(24, 64);
+  const floorMat = new THREE.MeshStandardMaterial({
+    map: makeFloorTexture(),
+    roughness: 0.34,
+    metalness: 0.65
+  });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.02;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Subtle floating studio bokeh particles
+  const particleCount = 130;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(particleCount * 3);
+  const pBase = [];
+  for (let i = 0; i < particleCount; i++) {
+    const bx = (Math.random() - 0.5) * 22;
+    const by = 0.4 + Math.random() * 10;
+    const bz = (Math.random() - 0.5) * 16 - 2;
+    pPos[i * 3] = bx;
+    pPos[i * 3 + 1] = by;
+    pPos[i * 3 + 2] = bz;
+    pBase.push({ x: bx, y: by, z: bz, sp: 0.4 + Math.random() * 1.1, ph: Math.random() * 6.28 });
+  }
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    size: 0.14,
+    map: makeGlowSpriteTex(),
+    transparent: true,
+    opacity: 0.5,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    color: 0x60a5fa
+  });
+  const particles = new THREE.Points(pGeo, pMat);
+  scene.add(particles);
+
+  // --- PRODUCT ROOT (140 x 106 x 72 mm -> 7.0 x 5.3 x 3.6 units) ---
+  const productRoot = new THREE.Group();
+  scene.add(productRoot);
+
+  // Enclosure Dimensions in scene units (1 unit = 20mm)
+  const W = 7.0, H = 5.3, D = 3.6, WALL = 0.22;
+
+  function makeRoundedRectShape(w, h, r) {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y);
+    s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r);
+    s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h);
+    s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r);
+    s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+
+  // 1. ENCLOSURE SHELL GROUP
+  const shellGroup = new THREE.Group();
+  shellGroup.position.set(0, H / 2, 0);
+  productRoot.add(shellGroup);
+
+  const shellMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1b2232,
+    roughness: 0.36,
+    metalness: 0.18,
+    clearcoat: 0.25,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: true
+  });
+
+  // Hollow rounded shell built from outer perimeter extruded minus inner cavity
+  const outerShape = makeRoundedRectShape(W, H, 0.32);
+  const innerHole = makeRoundedRectShape(W - WALL * 2, H - WALL * 2, 0.18);
+  outerShape.holes.push(innerHole);
+
+  const wallsGeo = new THREE.ExtrudeGeometry(outerShape, {
+    depth: D - 0.18,
+    bevelEnabled: true,
+    bevelThickness: 0.05,
+    bevelSize: 0.05,
+    bevelSegments: 3
+  });
+  wallsGeo.translate(0, 0, -(D - 0.18) / 2);
+  const wallsMesh = new THREE.Mesh(wallsGeo, shellMat);
+  wallsMesh.castShadow = true;
+  wallsMesh.receiveShadow = true;
+  shellGroup.add(wallsMesh);
+
+  // Front face plate with button hole and speaker grille holes
+  const frontShape = makeRoundedRectShape(W - 0.08, H - 0.08, 0.28);
+  const btnHole = new THREE.Path();
+  btnHole.absarc(-1.30, 0.45, 0.62, 0, Math.PI * 2, true);
+  frontShape.holes.push(btnHole);
+  // 8 speaker grille slots at X=+2.0
+  for (let row = -3.5; row <= 3.5; row += 1.0) {
+    const slot = new THREE.Path();
+    const sy = row * 0.28;
+    slot.moveTo(1.50, sy - 0.055);
+    slot.lineTo(2.50, sy - 0.055);
+    slot.lineTo(2.50, sy + 0.055);
+    slot.lineTo(1.50, sy + 0.055);
+    slot.closePath();
+    frontShape.holes.push(slot);
+  }
+  const frontGeo = new THREE.ExtrudeGeometry(frontShape, {
+    depth: WALL,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.03,
+    bevelSegments: 2
+  });
+  const frontMesh = new THREE.Mesh(frontGeo, shellMat);
+  frontMesh.position.z = D / 2 - WALL;
+  frontMesh.castShadow = true;
+  frontMesh.receiveShadow = true;
+  shellGroup.add(frontMesh);
+
+  // Front silkscreen branding decal
+  const labelMat = new THREE.MeshBasicMaterial({
+    map: makeFrontLabelTexture(),
+    transparent: true,
+    opacity: 0.92,
+    depthWrite: false
+  });
+  const labelPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.8, 0.7),
+    labelMat
+  );
+  labelPlane.position.set(-1.35, -1.75, D / 2 + 0.055);
+  labelPlane.renderOrder = 3;
+  shellGroup.add(labelPlane);
+
+  // 2. BACK LID GROUP
+  const lidGroup = new THREE.Group();
+  lidGroup.position.set(0, H / 2, -D / 2 + 0.08);
+  productRoot.add(lidGroup);
+
+  const lidMat = new THREE.MeshStandardMaterial({
+    color: 0x151b28,
+    roughness: 0.42,
+    metalness: 0.22,
+    transparent: true,
+    opacity: 1.0
+  });
+  const lidGeo = new THREE.ExtrudeGeometry(makeRoundedRectShape(W - 0.26, H - 0.26, 0.22), {
+    depth: 0.16,
+    bevelEnabled: false
+  });
+  const lidMesh = new THREE.Mesh(lidGeo, lidMat);
+  lidMesh.position.z = -0.08;
+  lidGroup.add(lidMesh);
+
+  // 4 Corner M3 Screws (explode backward)
+  const screwsGroup = new THREE.Group();
+  screwsGroup.position.set(0, H / 2, -D / 2 - 0.12);
+  productRoot.add(screwsGroup);
+  const screwMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.22 });
+  [[-3.05, -2.2], [3.05, -2.2], [-3.05, 2.2], [3.05, 2.2]].forEach(function (pt) {
+    const scr = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.36, 16), screwMat);
+    scr.rotation.x = Math.PI / 2;
+    scr.position.set(pt[0], pt[1], 0);
+    screwsGroup.add(scr);
+  });
+
+  // 3. 60MM RED ILLUMINATED ARCADE BUTTON GROUP
+  const buttonAssembly = new THREE.Group();
+  buttonAssembly.position.set(-1.30, H / 2 + 0.45, D / 2 + 0.05);
+  productRoot.add(buttonAssembly);
+
+  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.28, metalness: 0.3 });
+  const bezelRing = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.15, 18, 48), bezelMat);
+  bezelRing.position.z = 0.10;
+  buttonAssembly.add(bezelRing);
+
+  const bezelCollar = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.48, 0.22, 48), bezelMat);
+  bezelCollar.rotation.x = Math.PI / 2;
+  bezelCollar.position.z = 0.02;
+  buttonAssembly.add(bezelCollar);
+
+  // Plunger group (depresses along -Z!)
+  const plungerGroup = new THREE.Group();
+  buttonAssembly.add(plungerGroup);
+
+  const domeMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe11d48,
+    emissive: 0xff1133,
+    emissiveIntensity: 0.45,
+    roughness: 0.14,
+    metalness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.1
+  });
+  const domeGeo = new THREE.SphereGeometry(1.22, 48, 28, 0, Math.PI * 2, 0, Math.PI * 0.48);
+  const domeMesh = new THREE.Mesh(domeGeo, domeMat);
+  domeMesh.rotation.x = Math.PI / 2;
+  domeMesh.scale.set(1, 0.48, 1);
+  domeMesh.position.z = 0.12;
+  domeMesh.castShadow = true;
+  plungerGroup.add(domeMesh);
+
+  // Internal threaded stem + mounting nut + microswitch (visible in X-Ray / Explode)
+  const stemMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.56, 0.56, 1.75, 28),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45 })
+  );
+  stemMesh.rotation.x = Math.PI / 2;
+  stemMesh.position.z = -0.95;
+  buttonAssembly.add(stemMesh);
+
+  const nutMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.86, 0.86, 0.22, 6),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
+  );
+  nutMesh.rotation.x = Math.PI / 2;
+  nutMesh.position.z = -0.45;
+  buttonAssembly.add(nutMesh);
+
+  const microswitch = new THREE.Mesh(
+    new THREE.BoxGeometry(0.82, 0.55, 0.48),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
+  );
+  microswitch.position.z = -1.95;
+  buttonAssembly.add(microswitch);
+
+  // Quick-connect brass spade terminals
+  const spadeMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2 });
+  [-0.22, 0.22].forEach(function (sx) {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.32, 0.05), spadeMat);
+    sp.position.set(sx, -0.35, -1.95);
+    buttonAssembly.add(sp);
+  });
+
+  // 4. 3W 4-OHM ENCLOSED SPEAKER GROUP
+  const speakerGroup = new THREE.Group();
+  speakerGroup.position.set(2.00, H / 2, D / 2 - 0.72);
+  productRoot.add(speakerGroup);
+
+  const spkBox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.50, 3.40, 0.84),
+    new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5, metalness: 0.2 })
+  );
+  speakerGroup.add(spkBox);
+
+  const speakerCone = new THREE.Group();
+  speakerCone.position.z = 0.43;
+  speakerGroup.add(speakerCone);
+
+  const coneRing = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.62, 0.42, 0.14, 32),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.6 })
+  );
+  coneRing.rotation.x = Math.PI / 2;
+  speakerCone.add(coneRing);
+
+  const dustCap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.24, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.25, metalness: 0.8 })
+  );
+  dustCap.rotation.x = Math.PI / 2;
+  dustCap.position.z = 0.02;
+  speakerCone.add(dustCap);
+
+  // 5. ADAFRUIT RP2040 PROP-MAKER FEATHER PCB
+  const featherGroup = new THREE.Group();
+  featherGroup.position.set(-1.55, 1.35, -0.82);
+  productRoot.add(featherGroup);
+
+  const pcbMat = new THREE.MeshStandardMaterial({
+    map: makeFeatherTexture(),
+    roughness: 0.42,
+    metalness: 0.25
+  });
+  const pcb = new THREE.Mesh(new THREE.BoxGeometry(2.60, 1.14, 0.10), pcbMat);
+  featherGroup.add(pcb);
+
+  // USB-C silver housing on left edge of Feather
+  const usbc = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.46, 0.20),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.92, roughness: 0.2 })
+  );
+  usbc.position.set(-1.25, 0, 0.10);
+  featherGroup.add(usbc);
+
+  // RP2040 Chip
+  const rpChip = new THREE.Mesh(
+    new THREE.BoxGeometry(0.42, 0.42, 0.08),
+    new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.3 })
+  );
+  rpChip.position.set(-0.15, 0.05, 0.08);
+  featherGroup.add(rpChip);
+
+  // Green 6-pin terminal block
+  const termBlock = new THREE.Mesh(
+    new THREE.BoxGeometry(1.25, 0.32, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 })
+  );
+  termBlock.position.set(0.35, -0.42, 0.20);
+  featherGroup.add(termBlock);
+
+  // 6. 2500mAh LIPO BATTERY PACK
+  const batteryGroup = new THREE.Group();
+  batteryGroup.position.set(1.65, 2.45, -0.92);
+  productRoot.add(batteryGroup);
+
+  const batMat = new THREE.MeshStandardMaterial({
+    map: makeBatteryTexture(),
+    roughness: 0.28,
+    metalness: 0.65
+  });
+  const batMesh = new THREE.Mesh(new THREE.BoxGeometry(2.45, 3.15, 0.42), batMat);
+  batteryGroup.add(batMesh);
+
+  // Red & Black JST wire leads curving to Feather
+  const wireMatRed = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 });
+  const wireMatBlk = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+  const wireCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(1.1, 3.8, -0.88),
+    new THREE.Vector3(0.3, 4.15, -0.78),
+    new THREE.Vector3(-0.6, 1.9, -0.75)
+  ]);
+  const wireRed = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 20, 0.04, 8, false), wireMatRed);
+  const wireBlk = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 20, 0.04, 8, false), wireMatBlk);
+  wireBlk.position.y = -0.09;
+  const wiresGroup = new THREE.Group();
+  wiresGroup.add(wireRed, wireBlk);
+  productRoot.add(wiresGroup);
+
+  // 7. 30-LED WATERPROOF NEOPIXEL STRIP TOTEM (Standing upright right beside the unit)
+  const stripGroup = new THREE.Group();
+  stripGroup.position.set(-4.55, 0, 0.15);
+  productRoot.add(stripGroup);
+
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.28 });
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(0.68, 7.6, 0.34), railMat);
+  rail.position.y = 3.8;
+  rail.castShadow = true;
+  stripGroup.add(rail);
+
+  // Frosted diffuser sleeve
+  const sleeve = new THREE.Mesh(
+    new THREE.BoxGeometry(0.56, 7.4, 0.24),
+    new THREE.MeshPhysicalMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.22, roughness: 0.35 })
+  );
+  sleeve.position.set(0, 3.8, 0.18);
+  stripGroup.add(sleeve);
+
+  // Connecting cable from strip into top of enclosure
+  const stripCableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-4.55, 7.55, 0.15),
+    new THREE.Vector3(-3.1, 7.7, 0.15),
+    new THREE.Vector3(-1.0, 6.2, 0.0),
+    new THREE.Vector3(0.0, 5.15, -0.15)
+  ]);
+  const stripCable = new THREE.Mesh(
+    new THREE.TubeGeometry(stripCableCurve, 28, 0.06, 8, false),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 })
+  );
+  productRoot.add(stripCable);
+
+  const NUM_LEDS = 30;
+  const ledMeshes = [];
+  const ledSprites = [];
+  const glowTex = makeGlowSpriteTex();
+
+  for (let i = 0; i < NUM_LEDS; i++) {
+    const lm = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      emissive: 0x000000,
+      emissiveIntensity: 0.0,
+      roughness: 0.25
+    });
+    const ledBox = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.16, 0.14), lm);
+    const ly = 0.35 + i * 0.238;
+    ledBox.position.set(0, ly, 0.20);
+    stripGroup.add(ledBox);
+    ledMeshes.push(ledBox);
+
+    const spMat = new THREE.SpriteMaterial({
+      map: glowTex,
+      color: 0x0088ff,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const sp = new THREE.Sprite(spMat);
+    sp.scale.set(0.95, 0.72, 1);
+    sp.position.set(0, ly, 0.34);
+    stripGroup.add(sp);
+    ledSprites.push(sp);
+  }
+
+  // 8. EXPANDING SHOCKWAVE RINGS
+  const shockwaves = [];
+  for (let i = 0; i < 3; i++) {
+    const rm = new THREE.MeshBasicMaterial({
+      color: 0x0088ff,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.05, 48), rm);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0.04, 0);
+    scene.add(ring);
+    shockwaves.push(ring);
+  }
+
+  // --- 3D-TO-2D HUD CALLOUT DEFINITIONS (ACT 4) ---
+  const calloutDefs = [
+    {
+      id: "dome",
+      tag: "INPUT",
+      title: "60mm Arcade Dome",
+      sub: "Heavy-duty microswitch · Glowing red LED",
+      target: function () { return buttonAssembly.getWorldPosition(new THREE.Vector3()); },
+      offset: [-390, -110],
+      align: "left",
+      tStart: 22.0,
+      tEnd: 33.8
+    },
+    {
+      id: "speaker",
+      tag: "AUDIO",
+      title: "3W 4Ω Enclosed Speaker",
+      sub: "Loud hip-hop MC + DJ battle SFX",
+      target: function () { return speakerGroup.getWorldPosition(new THREE.Vector3()); },
+      offset: [360, -145],
+      align: "right",
+      tStart: 24.0,
+      tEnd: 33.8
+    },
+    {
+      id: "feather",
+      tag: "BRAIN",
+      title: "RP2040 Prop-Maker Feather",
+      sub: "I2S amp · NeoPixel driver · USB-C",
+      target: function () { return featherGroup.getWorldPosition(new THREE.Vector3()); },
+      offset: [190, 200],
+      align: "left",
+      tStart: 25.8,
+      tEnd: 33.8
+    },
+    {
+      id: "battery",
+      tag: "POWER",
+      title: "2500mAh LiPo + Zero-Drain",
+      sub: "Auto-cuts LED & amp between turns",
+      target: function () { return batteryGroup.getWorldPosition(new THREE.Vector3()); },
+      offset: [360, 125],
+      align: "right",
+      tStart: 27.6,
+      tEnd: 33.8
+    },
+    {
+      id: "strip",
+      tag: "DISPLAY",
+      title: "30-LED NeoPixel Bar",
+      sub: "Live health-bar countdown & settings",
+      target: function () {
+        const v = new THREE.Vector3(0, 5.2, 0.25);
+        return stripGroup.localToWorld(v);
+      },
+      offset: [-360, -240],
+      align: "left",
+      tStart: 30.2,
+      tEnd: 33.8
+    }
+  ];
+
+  const calloutSvg = document.getElementById("callout-svg");
+  const calloutCardsEl = document.getElementById("callout-cards");
+  const calloutElements = calloutDefs.map(function (def) {
+    const card = document.createElement("div");
+    card.className = "callout-card " + (def.align === "right" ? "right" : "");
+    card.innerHTML =
+      '<div class="callout-tag">' + def.tag + '</div>' +
+      '<div class="callout-title">' + def.title + '</div>' +
+      '<div class="callout-sub">' + def.sub + '</div>';
+    calloutCardsEl.appendChild(card);
+
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    line.setAttribute("fill", "none");
+    line.setAttribute("stroke", "#38bdf8");
+    line.setAttribute("stroke-width", "2.5");
+    line.setAttribute("stroke-opacity", "0");
+    calloutSvg.appendChild(line);
+
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("r", "5");
+    dot.setAttribute("fill", "#38bdf8");
+    dot.setAttribute("fill-opacity", "0");
+    calloutSvg.appendChild(dot);
+
+    return { def: def, card: card, line: line, dot: dot };
+  });
+
+  // --- UTILITY MATH ---
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(e0, e1, x) {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  }
+  function easeInOutCubic(t) {
+    t = clamp(t, 0, 1);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  // --- LED STRIP UPDATER ---
+  function setLedBar(count, hexColor, brightness, rainbowTime) {
+    const baseCol = new THREE.Color(hexColor);
+    const hasLit = count > 0 && brightness > 0.01;
+    let avgColor = new THREE.Color(0x000000);
+
+    for (let i = 0; i < NUM_LEDS; i++) {
+      const m = ledMeshes[i].material;
+      const sp = ledSprites[i].material;
+      if (i < count && hasLit) {
+        let c = baseCol;
+        if (rainbowTime !== undefined) {
+          c = new THREE.Color().setHSL(((i / NUM_LEDS) * 0.45 + rainbowTime * 0.45) % 1.0, 0.95, 0.55);
+        }
+        m.color.copy(c);
+        m.emissive.copy(c);
+        m.emissiveIntensity = 1.6 * brightness;
+        sp.color.copy(c);
+        sp.opacity = 0.52 * brightness;
+        avgColor.copy(c);
+      } else {
+        m.color.setHex(0x161e2e);
+        m.emissive.setHex(0x000000);
+        m.emissiveIntensity = 0;
+        sp.opacity = 0;
+      }
+    }
+
+    if (hasLit) {
+      ledBounceLight.color.copy(avgColor);
+      ledBounceLight.intensity = 2.6 * brightness;
+      document.getElementById("brand-dot").style.background = "#" + avgColor.getHexString();
+      document.getElementById("brand-dot").style.boxShadow = "0 0 12px #" + avgColor.getHexString();
+    } else {
+      ledBounceLight.intensity = 0.25;
+    }
+  }
+
+  function applyHardwareTransforms(xray, explode, buttonPress, speakerExcursion, domeGlow) {
+    // Shell X-Ray
+    const isXray = xray > 0.02;
+    const op = lerp(1.0, 0.16, xray);
+    if (shellMat.transparent !== isXray) {
+      shellMat.transparent = isXray;
+      shellMat.needsUpdate = true;
+    }
+    shellMat.opacity = op;
+    shellMat.depthWrite = !isXray;
+    if (lidMat.transparent !== isXray) {
+      lidMat.transparent = isXray;
+      lidMat.needsUpdate = true;
+    }
+    lidMat.opacity = lerp(1.0, 0.30, xray);
+    lidMat.depthWrite = !isXray;
+    labelPlane.material.opacity = lerp(0.92, 0.25, xray);
+
+    // Z-Axis Explode offsets (preserves exact center when explode=0)
+    buttonAssembly.position.z = D / 2 + 0.05 + explode * 2.55 - buttonPress * 0.26;
+    speakerGroup.position.z = D / 2 - 0.72 + explode * 1.45;
+    featherGroup.position.z = -0.82 - explode * 1.65;
+    batteryGroup.position.z = -0.92 - explode * 2.45;
+    lidGroup.position.z = -D / 2 + 0.08 - explode * 3.45;
+    screwsGroup.position.z = -D / 2 - 0.12 - explode * 4.50;
+    wiresGroup.visible = explode < 0.18;
+
+    // Button press + dome emissive
+    plungerGroup.position.z = -buttonPress * 0.28;
+    domeMat.emissiveIntensity = domeGlow;
+    domeGlowLight.intensity = domeGlow * 1.1;
+
+    // Speaker excursion
+    speakerCone.position.z = 0.43 + speakerExcursion * 0.14;
+  }
+
+  function setShockwave(idx, progress, hexColor, originX, originZ) {
+    const ring = shockwaves[idx];
+    if (progress <= 0 || progress >= 1) {
+      ring.material.opacity = 0;
+      return;
+    }
+    ring.position.set(originX || 0, 0.04, originZ || 0);
+    const s = 0.8 + progress * 9.5;
+    ring.scale.set(s, s, 1);
+    ring.material.color.setHex(hexColor);
+    ring.material.opacity = (1 - progress) * 0.65;
+  }
+
+  // --- KINETIC UI ELEMENTS ---
+  const kKicker = document.getElementById("k-kicker");
+  const kHeadline = document.getElementById("k-headline");
+  const kSub = document.getElementById("k-sub");
+  const statusPill = document.getElementById("status-pill");
+  const finaleCard = document.getElementById("finale-card");
+
+  function setTitle(kicker, headline, sub, opacity, pillText, pillColor) {
+    kKicker.textContent = kicker || "";
+    kHeadline.textContent = headline || "";
+    kSub.textContent = sub || "";
+    kKicker.style.opacity = opacity;
+    kHeadline.style.opacity = opacity;
+    kSub.style.opacity = opacity;
+
+    if (pillText) {
+      statusPill.textContent = pillText;
+      statusPill.style.borderColor = pillColor || "rgba(255,255,255,0.25)";
+      statusPill.style.color = pillColor || "#ffffff";
+      statusPill.style.opacity = 1;
+    } else {
+      statusPill.style.opacity = 0;
+    }
+  }
+
+  function updateCallouts(t, show) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    calloutSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+
+    for (let i = 0; i < calloutElements.length; i++) {
+      const item = calloutElements[i];
+      const d = item.def;
+      const vis = show
+        ? smoothstep(d.tStart, d.tStart + 0.45, t) * (1 - smoothstep(d.tEnd - 0.35, d.tEnd, t))
+        : 0;
+
+      if (vis <= 0.02) {
+        item.card.style.opacity = 0;
+        item.line.setAttribute("stroke-opacity", "0");
+        item.dot.setAttribute("fill-opacity", "0");
+        continue;
+      }
+
+      const wp = d.target();
+      wp.project(camera);
+      const sx = (wp.x * 0.5 + 0.5) * w;
+      const sy = (-wp.y * 0.5 + 0.5) * h;
+
+      const ex = clamp(sx + d.offset[0] * (w / 1920), 28, w - 290);
+      const ey = clamp(sy + d.offset[1] * (h / 1080), 90, h - 140);
+      const elbowX = d.align === "right" ? ex - 16 : ex + 260;
+
+      const cardLeft = d.align === "right" ? ex - 250 : ex;
+      item.card.style.left = clamp(cardLeft, 24, w - 295) + "px";
+      item.card.style.top = ey + "px";
+      item.card.style.opacity = vis.toFixed(3);
+
+      const anchorX = d.align === "right" ? clamp(cardLeft, 24, w - 295) : clamp(cardLeft, 24, w - 295) + Math.min(260, item.card.offsetWidth || 240);
+      const midX = (sx + anchorX) * 0.5;
+      item.line.setAttribute("points", sx.toFixed(1) + "," + sy.toFixed(1) + " " + midX.toFixed(1) + "," + ey.toFixed(1) + " " + anchorX.toFixed(1) + "," + ey.toFixed(1));
+      item.line.setAttribute("stroke-opacity", (vis * 0.88).toFixed(3));
+      item.dot.setAttribute("cx", sx.toFixed(1));
+      item.dot.setAttribute("cy", sy.toFixed(1));
+      item.dot.setAttribute("fill-opacity", vis.toFixed(3));
+    }
+  }
+
+  // --- DETERMINISTIC PROMO TIMELINE RENDERER ---
+  // Camera keyframe helper
+  const camTarget = new THREE.Vector3(-0.9, 3.0, 0);
+
+  function getBeatPulse(t) {
+    const beat = (t * 108.0) / 60.0;
+    const frac = beat - Math.floor(beat);
+    return Math.exp(-frac * 7.5);
+  }
+
+  function renderPromoFrame(t) {
+    t = clamp(t, 0, TOTAL_DURATION);
+    const beatPulse = getBeatPulse(t);
+
+    // Particle beat drift
+    const posAttr = pGeo.attributes.position;
+    for (let i = 0; i < particleCount; i++) {
+      const b = pBase[i];
+      posAttr.array[i * 3 + 1] = b.y + Math.sin(t * b.sp + b.ph) * 0.35 + beatPulse * 0.08;
+    }
+    posAttr.needsUpdate = true;
+    pMat.opacity = 0.38 + beatPulse * 0.25;
+
+    let xray = 0, explode = 0, btnPress = 0, spkPulse = 0, domeGlow = 0.25;
+    let ledCount = 0, ledColor = 0x0088ff, ledBright = 1.0, rainbow = undefined;
+    let camPos = new THREE.Vector3(-1.0, 4.0, 14.2);
+    let lookAt = new THREE.Vector3(-0.9, 2.9, 0);
+    let showCallouts = false;
+
+    setShockwave(0, 0, 0);
+    setShockwave(1, 0, 0);
+    setShockwave(2, 0, 0);
+    finaleCard.style.opacity = 0;
+
+    if (t < CUES.sfxStart) {
+      // ACT 1: Problem & Reveal (0 -> 6.80s)
+      const u = t / CUES.sfxStart;
+      const orb = lerp(-1.10, -0.20, easeInOutCubic(u));
+      const dist = lerp(10.8, 15.2, easeInOutCubic(u));
+      camPos.set(Math.sin(orb) * dist - 1.1, lerp(4.1, 4.3, u), Math.cos(orb) * dist);
+      lookAt.set(-1.3, 3.6, 0.2);
+      domeGlow = 0.25 + beatPulse * 0.75;
+
+      if (t < 2.2) {
+        setTitle("GARAGE CYPHER PROBLEM", "ONE MAT. TWO DANCERS.", "Someone is always hogging the floor.", smoothstep(0.4, 0.9, t), null);
+      } else if (t < 4.3) {
+        setTitle("NO REF NEEDED", "ZERO-DRAMA TURN TIMER", "Automatic limits that feel like a live battle.", smoothstep(2.3, 2.7, t), null);
+      } else {
+        setTitle("INTRODUCING", "CYPHER TURN TIMER", "One giant button. Thirty LEDs. Real hip-hop energy.", smoothstep(4.4, 4.9, t), "STANDBY", "#94a3b8");
+      }
+    } else if (t < CUES.sfxWarn) {
+      // ACT 2: Slap to Start + Early Handoff (6.80 -> 14.20s)
+      const dtStart = t - CUES.sfxStart;
+      if (t < CUES.handoffClick) {
+        // Blue round
+        const pressEnv = Math.exp(-Math.pow((dtStart - 0.12) / 0.11, 2));
+        btnPress = pressEnv;
+        setShockwave(0, (dtStart - 0.05) / 1.1, 0x0088ff, -1.3, 1.5);
+        spkPulse = Math.sin(dtStart * 38) * Math.exp(-dtStart * 2.5);
+        domeGlow = 1.45;
+        ledCount = Math.max(12, Math.round(30 - (dtStart / 3.85) * 14));
+        ledColor = 0x0088ff;
+
+        const p = easeInOutCubic(clamp(dtStart / 3.2, 0, 1));
+        camPos.set(lerp(-3.0, -1.4, p), lerp(4.1, 4.5, p), lerp(12.2, 15.0, p));
+        lookAt.set(-1.4, 3.7, 0.2);
+        setTitle("ACT 1 · SLAP TO START", "DANCER 1 — BLUE BAR", "30-LED health bar counts down every second.", 1, "DANCER 1 · BLUE", "#38bdf8");
+      } else {
+        // Early handoff to Green
+        const dtHand = t - CUES.handoffClick;
+        btnPress = Math.exp(-Math.pow((dtHand - 0.12) / 0.11, 2));
+        setShockwave(1, (dtHand - 0.04) / 1.0, 0x00e65b, -1.3, 1.5);
+        spkPulse = Math.sin(dtHand * 40) * Math.exp(-dtHand * 2.5);
+        domeGlow = 1.45;
+        ledCount = Math.max(14, Math.round(30 - (dtHand / 3.55) * 14));
+        ledColor = 0x00e65b;
+
+        const p = easeInOutCubic(clamp(dtHand / 3.0, 0, 1));
+        camPos.set(lerp(-1.4, 1.6, p), lerp(4.5, 4.3, p), lerp(15.0, 14.6, p));
+        lookAt.set(-1.3, 3.6, 0.2);
+        setTitle("FINISHED EARLY?", "INSTANT HANDOFF!", "Tap anytime mid-turn — swaps dancer & resets clock.", 1, "DANCER 2 · GREEN", "#4ade80");
+      }
+    } else if (t < CUES.vo3Start) {
+      // ACT 3: 5s Freeze Warning & Time's Up Red Flash + Airhorn (14.20 -> 21.20s)
+      if (t < CUES.sfxEnd) {
+        const dtW = t - CUES.sfxWarn;
+        ledCount = Math.max(1, Math.round(6 - (dtW / 3.0) * 5));
+        ledColor = 0xffb400;
+        domeGlow = 1.2 + Math.sin(dtW * 14) * 0.4;
+        spkPulse = Math.sin(dtW * 42) * Math.exp(-dtW * 1.8);
+        camPos.set(lerp(1.6, -0.6, dtW / 3.0), 4.2, lerp(14.6, 13.6, dtW / 3.0));
+        lookAt.set(-1.5, 3.6, 0.2);
+        setTitle("5 SECONDS LEFT", "HIT YOUR FREEZE!", "Yellow bar + MC callout cue the finishing pose.", 1, "WARNING · 5s", "#facc15");
+      } else {
+        const dtE = t - CUES.sfxEnd;
+        const blink = Math.floor(dtE / 0.18) % 2 === 0;
+        ledCount = blink ? 30 : 0;
+        ledColor = 0xff1e38;
+        domeGlow = blink ? 2.2 : 0.35;
+        // Triple airhorn shockwaves at 0.0, 0.26, 0.52s
+        [0.0, 0.26, 0.52].forEach(function (off, idx) {
+          setShockwave(idx, (dtE - off) / 1.15, 0xff1e38, 2.0, 1.5);
+        });
+        const shake = dtE < 1.3 ? Math.sin(dtE * 75) * Math.exp(-dtE * 2.2) * 0.16 : 0;
+        spkPulse = dtE < 1.3 ? Math.sin(dtE * 65) : 0;
+        camPos.set(-0.6 + shake, 4.1 + shake * 0.5, 14.2);
+        lookAt.set(-1.3, 3.6, 0.2);
+        setTitle("TIME'S UP · 5s RED FLASH", "PASS THE FLOOR!", "5 shuffled battle endings: Airhorn · Scratch · Boxing Bell.", 1, "TIME'S UP!", "#ff2e4c");
+      }
+    } else if (t < CUES.vo4Start) {
+      // ACT 4: X-Ray & Exploded CAD View (21.20 -> 34.10s)
+      const dtX = t - CUES.vo3Start;
+      const durX = CUES.vo4Start - CUES.vo3Start;
+      const openAmt = smoothstep(0.0, 1.6, dtX) * (1 - smoothstep(durX - 1.1, durX, dtX));
+      xray = openAmt;
+      explode = openAmt;
+      showCallouts = true;
+
+      ledCount = 30;
+      ledColor = 0x00e5ff;
+      domeGlow = 1.0 + beatPulse * 0.4;
+
+      const sweep = lerp(-0.35, 0.85, easeInOutCubic(dtX / durX));
+      const dist = 16.0;
+      camPos.set(Math.sin(sweep) * dist - 0.8, lerp(4.7, 5.4, dtX / durX), Math.cos(sweep) * dist);
+      lookAt.set(-0.8, 3.4, 0.0);
+      setTitle("INSIDE THE BUILD", "GARAGE-PROOF HARDWARE", "RP2040 Prop-Maker · 3W Speaker · 2500mAh LiPo · 30 LEDs", 1, "X-RAY CAD VIEW", "#38bdf8");
+    } else if (t < CUES.vo5Start) {
+      // ACT 5: Reassembly & Voice-Guided Settings Mode (34.10 -> 42.55s)
+      const dtS = t - CUES.vo4Start;
+      xray = 0;
+      explode = 0;
+      domeGlow = 0.8 + beatPulse * 0.4;
+      camPos.set(lerp(1.6, -1.6, easeInOutCubic(dtS / 8.4)), 4.4, 15.2);
+      lookAt.set(-1.9, 3.5, 0.2);
+
+      if (dtS < 2.2) {
+        // Brightness White
+        const steps = [18, 24, 30];
+        ledCount = steps[Math.min(2, Math.floor(dtS / 0.75))];
+        ledColor = 0xffffff;
+        ledBright = 0.55 + (ledCount / 30) * 0.55;
+        setTitle("VOICE-GUIDED SETTINGS", "1 · BRIGHTNESS (WHITE)", "Hold 3.5s from off — 20% to 100%.", 1, "BRIGHTNESS", "#f8fafc");
+      } else if (dtS < 4.5) {
+        // Volume Purple
+        const steps = [15, 22, 30];
+        ledCount = steps[Math.min(2, Math.floor((dtS - 2.2) / 0.75))];
+        ledColor = 0xb84dff;
+        setTitle("VOICE-GUIDED SETTINGS", "2 · VOLUME (PURPLE)", "Mute or 25%–100% with live voice preview.", 1, "VOLUME", "#c084fc");
+      } else if (t < CUES.sfxSaved) {
+        // Timer Length Cyan
+        const steps = [12, 18, 24];
+        ledCount = steps[Math.min(2, Math.floor((dtS - 4.5) / 0.8))];
+        ledColor = 0x00e5ff;
+        setTitle("VOICE-GUIDED SETTINGS", "3 · TURN LENGTH (CYAN)", "20s · 30s · 45s · 60s · 90s — saved to flash.", 1, "TIMER LENGTH", "#22d3ee");
+      } else {
+        // Saved Green Flash
+        ledCount = 30;
+        ledColor = 0x00e65b;
+        setShockwave(0, (t - CUES.sfxSaved) / 1.1, 0x00e65b, -1.3, 1.5);
+        setTitle("LOCKED IN!", "SETTINGS SAVED TO FLASH", "Zero-drain power shutoff remembers every setting.", 1, "SAVED!", "#4ade80");
+      }
+    } else {
+      // ACT 6: Hero Finale Beauty Orbit (42.55 -> 48.00s)
+      const dtF = t - CUES.vo5Start;
+      const u = dtF / (TOTAL_DURATION - CUES.vo5Start);
+      const orb = lerp(-0.32, 0.32, easeInOutCubic(u));
+      camPos.set(Math.sin(orb) * 16.8 - 1.0, lerp(3.9, 4.4, u), Math.cos(orb) * 16.8);
+      lookAt.set(-1.1, 4.55, 0.2);
+
+      ledCount = 30;
+      ledBright = 1.15;
+      rainbow = t;
+      domeGlow = 1.1 + beatPulse * 0.7;
+
+      setTitle("", "", "", 0, null);
+      finaleCard.style.opacity = smoothstep(0.0, 0.65, dtF).toFixed(3);
+    }
+
+    applyHardwareTransforms(xray, explode, btnPress, spkPulse, domeGlow);
+    setLedBar(ledCount, ledColor, ledBright, rainbow);
+
+    camera.position.copy(camPos);
+    camTarget.copy(lookAt);
+    camera.lookAt(camTarget);
+    updateCallouts(t, showCallouts);
+
+    renderer.render(scene, camera);
+  }
+
+  window.renderPromoFrame = renderPromoFrame;
+
+  // --- INTERACTIVE BROWSER PLAYBACK & 3D PLAYGROUND ---
+  const audioEl = document.getElementById("promo-audio");
+  const launchOverlay = document.getElementById("launch-overlay");
+  const scrubber = document.getElementById("scrubber");
+  const timeReadout = document.getElementById("time-readout");
+  const btnPlayPause = document.getElementById("btn-play-pause");
+  const btnMute = document.getElementById("btn-mute");
+  const btnTogglePg = document.getElementById("btn-toggle-pg");
+  const pgPanel = document.getElementById("playground-panel");
+  const sldXray = document.getElementById("sld-xray");
+  const sldExplode = document.getElementById("sld-explode");
+
+  let mode = IS_RENDER ? "render" : "idle"; // idle | playing | paused | playground | render
+  let promoTime = 0;
+  let lastWallTime = performance.now();
+
+  // Interactive Playground State
+  let orbit = { theta: -0.35, phi: 1.24, radius: 13.8, target: new THREE.Vector3(-1.0, 3.0, 0) };
+  let pgState = {
+    mode: "off", // off | blue | green | warn | alarm | set_bright | set_vol | set_timer
+    xray: 0,
+    explode: 0,
+    ledCount: 0,
+    ledColor: 0x0088ff,
+    brightIdx: 2,
+    volIdx: 4,
+    timerIdx: 2,
+    pressPulse: 0,
+    spkPulse: 0,
+    shockStart: -10,
+    shockColor: 0x0088ff,
+    endIdx: 0,
+    startIdx: 0
+  };
+
+  let activeClipAudio = null;
+  function playClip(relPath) {
+    if (audioEl.muted) return;
+    if (activeClipAudio) {
+      activeClipAudio.pause();
+      activeClipAudio = null;
+    }
+    activeClipAudio = new Audio("audio/clips/" + relPath);
+    activeClipAudio.play().catch(function () {});
+  }
+
+  function enterPlayground() {
+    mode = "playground";
+    audioEl.pause();
+    pgPanel.classList.add("open");
+    btnTogglePg.classList.add("active");
+    btnPlayPause.textContent = "Play Promo";
+    launchOverlay.style.display = "none";
+    finaleCard.style.opacity = 0;
+    updateCallouts(0, false);
+    setTitle("3D INTERACTIVE LAB", "ORBIT · X-RAY · EXPLODE · SLAP", "Click the red arcade dome or use the lab controls on the right.", 1, "3D PLAYGROUND", "#38bdf8");
+  }
+
+  function startPromo() {
+    pgPanel.classList.remove("open");
+    btnTogglePg.classList.remove("active");
+    launchOverlay.style.display = "none";
+    promoTime = 0;
+    mode = "playing";
+    btnPlayPause.textContent = "Pause";
+    audioEl.currentTime = 0;
+    audioEl.play().catch(function () {});
+  }
+
+  if (!IS_RENDER) {
+    document.getElementById("btn-start-promo").addEventListener("click", startPromo);
+    document.getElementById("btn-start-playground").addEventListener("click", enterPlayground);
+
+    btnPlayPause.addEventListener("click", function () {
+      if (mode === "playground") {
+        startPromo();
+      } else if (mode === "playing") {
+        mode = "paused";
+        audioEl.pause();
+        btnPlayPause.textContent = "Play";
+      } else {
+        if (promoTime >= TOTAL_DURATION - 0.1) {
+          promoTime = 0;
+          audioEl.currentTime = 0;
+        }
+        mode = "playing";
+        audioEl.play().catch(function () {});
+        btnPlayPause.textContent = "Pause";
+      }
+    });
+
+    document.getElementById("btn-restart").addEventListener("click", startPromo);
+
+    btnMute.addEventListener("click", function () {
+      audioEl.muted = !audioEl.muted;
+      btnMute.textContent = audioEl.muted ? "Muted" : "Sound On";
+    });
+
+    btnTogglePg.addEventListener("click", function () {
+      if (mode === "playground") {
+        startPromo();
+      } else {
+        enterPlayground();
+      }
+    });
+
+    scrubber.addEventListener("input", function () {
+      const val = parseFloat(scrubber.value);
+      promoTime = val;
+      audioEl.currentTime = val;
+      if (mode === "playground") {
+        pgPanel.classList.remove("open");
+        btnTogglePg.classList.remove("active");
+        mode = "paused";
+        btnPlayPause.textContent = "Play";
+      }
+      renderPromoFrame(promoTime);
+    });
+
+    sldXray.addEventListener("input", function () {
+      pgState.xray = parseFloat(sldXray.value);
+      document.getElementById("lbl-xray").textContent = Math.round(pgState.xray * 100) + "%";
+    });
+    sldExplode.addEventListener("input", function () {
+      pgState.explode = parseFloat(sldExplode.value);
+      document.getElementById("lbl-explode").textContent = Math.round(pgState.explode * 100) + "%";
+    });
+
+    function triggerPgSlap() {
+      if (mode !== "playground") enterPlayground();
+      pgState.pressPulse = 1.0;
+      pgState.spkPulse = 1.0;
+      pgState.shockStart = performance.now() / 1000;
+      if (pgState.mode === "blue") {
+        pgState.mode = "green";
+        pgState.ledColor = 0x00e65b;
+      } else {
+        pgState.mode = "blue";
+        pgState.ledColor = 0x0088ff;
+      }
+      pgState.ledCount = 30;
+      pgState.shockColor = pgState.ledColor;
+      pgState.startIdx = (pgState.startIdx + 1) % 3;
+      playClip("start_" + (pgState.startIdx + 1) + ".mp3");
+    }
+
+    document.getElementById("pg-slap").addEventListener("click", triggerPgSlap);
+    document.getElementById("pg-warn").addEventListener("click", function () {
+      if (mode !== "playground") enterPlayground();
+      pgState.mode = "warn";
+      pgState.ledColor = 0xffb400;
+      pgState.ledCount = 5;
+      pgState.spkPulse = 1.0;
+      playClip("warn_5s.mp3");
+    });
+    document.getElementById("pg-end").addEventListener("click", function () {
+      if (mode !== "playground") enterPlayground();
+      pgState.mode = "alarm";
+      pgState.ledColor = 0xff1e38;
+      pgState.ledCount = 30;
+      pgState.spkPulse = 1.4;
+      pgState.shockStart = performance.now() / 1000;
+      pgState.shockColor = 0xff1e38;
+      pgState.endIdx = (pgState.endIdx + 1) % 5;
+      playClip("end_" + (pgState.endIdx + 1) + ".mp3");
+    });
+    document.getElementById("pg-settings").addEventListener("click", function () {
+      if (mode !== "playground") enterPlayground();
+      if (pgState.mode === "set_bright") {
+        pgState.mode = "set_vol";
+        pgState.ledColor = 0xb84dff;
+        pgState.ledCount = 30;
+        playClip("volume.mp3");
+      } else if (pgState.mode === "set_vol") {
+        pgState.mode = "set_timer";
+        pgState.ledColor = 0x00e5ff;
+        pgState.ledCount = 18;
+        playClip("timer_length.mp3");
+      } else {
+        pgState.mode = "set_bright";
+        pgState.ledColor = 0xffffff;
+        pgState.ledCount = 18;
+        playClip("enter_brightness.mp3");
+      }
+    });
+    document.getElementById("pg-off").addEventListener("click", function () {
+      if (mode !== "playground") enterPlayground();
+      pgState.mode = "off";
+      pgState.ledCount = 0;
+      if (activeClipAudio) { activeClipAudio.pause(); activeClipAudio = null; }
+    });
+
+    // Custom Orbit + Raycast click on 3D Red Button
+    let dragging = false, dragDist = 0, prevX = 0, prevY = 0;
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    renderer.domElement.addEventListener("pointerdown", function (e) {
+      if (mode !== "playground") return;
+      dragging = true;
+      dragDist = 0;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!dragging || mode !== "playground") return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      dragDist += Math.hypot(dx, dy);
+      prevX = e.clientX;
+      prevY = e.clientY;
+      orbit.theta -= dx * 0.008;
+      orbit.phi = clamp(orbit.phi - dy * 0.008, 0.35, 1.52);
+    });
+    window.addEventListener("pointerup", function (e) {
+      if (!dragging) return;
+      dragging = false;
+      if (mode === "playground" && dragDist < 6) {
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects([domeMesh, bezelRing], false);
+        if (hits.length > 0) {
+          triggerPgSlap();
+        }
+      }
+    });
+    renderer.domElement.addEventListener("wheel", function (e) {
+      if (mode !== "playground") return;
+      e.preventDefault();
+      orbit.radius = clamp(orbit.radius + e.deltaY * 0.01, 7.5, 22.0);
+    }, { passive: false });
+
+    // Animation Loop (browser mode)
+    function animate(nowMs) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (nowMs - lastWallTime) / 1000);
+      lastWallTime = nowMs;
+
+      if (mode === "idle") {
+        renderPromoFrame((nowMs / 1000) % 4.0);
+      } else if (mode === "playing") {
+        if (!audioEl.paused && !isNaN(audioEl.currentTime) && audioEl.duration > 0) {
+          promoTime = audioEl.currentTime;
+        } else {
+          promoTime += dt;
+        }
+        if (promoTime >= TOTAL_DURATION) {
+          promoTime = TOTAL_DURATION;
+          renderPromoFrame(promoTime);
+          enterPlayground();
+        } else {
+          renderPromoFrame(promoTime);
+        }
+        scrubber.value = promoTime.toFixed(2);
+        timeReadout.textContent = promoTime.toFixed(1) + " / " + TOTAL_DURATION.toFixed(1) + "s";
+      } else if (mode === "paused") {
+        renderPromoFrame(promoTime);
+        scrubber.value = promoTime.toFixed(2);
+        timeReadout.textContent = promoTime.toFixed(1) + " / " + TOTAL_DURATION.toFixed(1) + "s";
+      } else if (mode === "playground") {
+        const nowSec = nowMs / 1000;
+        pgState.pressPulse = Math.max(0, pgState.pressPulse - dt * 3.8);
+        pgState.spkPulse = Math.max(0, pgState.spkPulse - dt * 2.4);
+        const spkVib = pgState.spkPulse * Math.sin(nowSec * 52);
+
+        const r = orbit.radius;
+        camera.position.set(
+          orbit.target.x + r * Math.sin(orbit.phi) * Math.sin(orbit.theta),
+          orbit.target.y + r * Math.cos(orbit.phi),
+          orbit.target.z + r * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+        );
+        camera.lookAt(orbit.target);
+
+        let blinkOn = true;
+        if (pgState.mode === "alarm") {
+          blinkOn = Math.floor(nowSec / 0.18) % 2 === 0;
+        }
+        applyHardwareTransforms(
+          pgState.xray,
+          pgState.explode,
+          pgState.pressPulse,
+          spkVib,
+          pgState.mode === "off" ? 0.35 : (blinkOn ? 1.5 : 0.3)
+        );
+        setLedBar(blinkOn ? pgState.ledCount : 0, pgState.ledColor, 1.0);
+        setShockwave(0, (nowSec - pgState.shockStart) / 0.9, pgState.shockColor, -1.3, 1.5);
+        setShockwave(1, 0, 0);
+        setShockwave(2, 0, 0);
+        renderer.render(scene, camera);
+      }
+    }
+    requestAnimationFrame(animate);
+  } else {
+    // Render mode initializes frame 0 immediately
+    renderPromoFrame(0);
+  }
+
+  window.addEventListener("resize", function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
