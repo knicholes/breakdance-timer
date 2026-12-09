@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Breakdance Cypher Turn Timer — User Manual</title>
+<style>
+  @page {
+    size: letter;
+    margin: 0.42in;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.4pt;
+    line-height: 1.32;
+    color: #1a202c;
+    background: #ffffff;
+  }
+
+  .sheet {
+    max-width: 7.66in;
+    margin: 0 auto;
+  }
+
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Header Banner */
+  .hero {
+    background: linear-gradient(135deg, #111827 0%, #1e293b 65%, #0f172a 100%);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 4px solid #0064ff;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: 16pt;
+    letter-spacing: 0.2px;
+    font-weight: 800;
+  }
+
+  .hero .sub {
+    margin: 2px 0 0;
+    font-size: 9pt;
+    color: #cbd5e1;
+  }
+
+  .hero .pill {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hero.page2-hero {
+    padding: 9px 16px;
+    border-bottom-color: #9333ea;
+  }
+
+  .hero.page2-hero h1 {
+    font-size: 13.5pt;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 10.6pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0f172a;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 3px;
+  }
+
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 9px;
+    background: #ffffff;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 9px;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+
+  .step-box {
+    border: 1px solid #cbd5e1;
+    border-top: 4px solid #0064ff;
+    border-radius: 7px;
+    padding: 7px 8px;
+    background: #f8fafc;
+  }
+
+  .step-box.s2 { border-top-color: #00b84a; }
+  .step-box.s3 { border-top-color: #eab308; }
+  .step-box.s4 { border-top-color: #ef4444; }
+
+  .step-num {
+    font-size: 8pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #475569;
+    margin-bottom: 2px;
+  }
+
+  .step-title {
+    font-size: 9.5pt;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 3px;
+  }
+
+  .step-box p {
+    margin: 0;
+    font-size: 8.6pt;
+    color: #334155;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.7pt;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 4.5px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  th {
+    background: #f1f5f9;
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 8.2pt;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    font-size: 7.8pt;
+    font-weight: 700;
+    background: #e2e8f0;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 5px;
+    font-size: 8.7pt;
+  }
+
+  .swatch-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+  }
+
+  .sw-blue { background: #0064ff; }
+  .sw-green { background: #00d948; }
+  .sw-yellow { background: #ffb400; }
+  .sw-red { background: #ef4444; }
+  .sw-off { background: #1e293b; }
+  .sw-white { background: #f8fafc; }
+  .sw-purple { background: #a855f7; }
+  .sw-cyan { background: #00dcdc; }
+
+  .sfx-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 9px;
+  }
+
+  .sfx-list {
+    margin: 4px 0 0;
+    padding-left: 16px;
+    font-size: 8.6pt;
+  }
+
+  .sfx-list li {
+    margin-bottom: 2.5px;
+  }
+
+  .note-strip {
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: #eff6ff;
+    border-left: 3px solid #2563eb;
+    border-radius: 4px;
+    font-size: 8.4pt;
+    color: #1e3a8a;
+  }
+
+  /* Page 2 Settings Cards */
+  .settings-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .set-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 7px 8px;
+    background: #f8fafc;
+  }
+
+  .set-card .tag {
+    display: inline-block;
+    font-size: 7.5pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 1.5px 6px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+  }
+
+  .tag-white { background: #e2e8f0; color: #0f172a; }
+  .tag-purple { background: #f3e8ff; color: #6b21a8; }
+  .tag-cyan { background: #cffafe; color: #0e7490; }
+
+  .set-card h3 {
+    margin: 0 0 3px;
+    font-size: 9.5pt;
+    color: #0f172a;
+  }
+
+  .set-card p, .set-card ul {
+    margin: 0;
+    font-size: 8.3pt;
+    color: #334155;
+  }
+
+  .set-card ul {
+    padding-left: 15px;
+    margin-top: 3px;
+  }
+
+  .set-card li {
+    margin-bottom: 1.5px;
+  }
+
+  /* Battery Warning Callout */
+  .warning-box {
+    border: 2px solid #dc2626;
+    border-left: 7px solid #dc2626;
+    background: #fef2f2;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-bottom: 9px;
+  }
+
+  .warning-box h2 {
+    color: #991b1b;
+    border-bottom-color: #fecaca;
+    margin-bottom: 5px;
+  }
+
+  .warning-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 8.5pt;
+    color: #450a0a;
+  }
+
+  .warning-item {
+    background: #ffffff;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+
+  .warning-item strong {
+    color: #991b1b;
+  }
+
+  .compact-list {
+    margin: 3px 0 0;
+    padding-left: 16px;
+    font-size: 8.5pt;
+  }
+
+  .compact-list li {
+    margin-bottom: 2.5px;
+  }
+
+  .footer-line {
+    text-align: center;
+    font-size: 7.8pt;
+    color: #64748b;
+    margin-top: 4px;
+  }
+
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8pt;
+    background: #f1f5f9;
+    padding: 0.5px 3.5px;
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <div class="hero">
+    <div>
+      <h1>Breakdance Cypher Turn Timer — User Manual</h1>
+      <p class="sub">Single-Button 30-LED Progress Bar &amp; Hip-Hop Battle MC</p>
+    </div>
+    <div class="pill">Page 1 · Daily Play &amp; Sound</div>
+  </div>
+
+  <div class="card">
+    <h2>How a Round Works</h2>
+    <div class="grid-4">
+      <div class="step-box">
+        <div class="step-num">Step 1 · Start</div>
+        <div class="step-title">Slap the Button</div>
+        <p>Press once while off to wake up the box. A vinyl chirp + hype drop plays and all 30 LEDs light up in Dancer 1's color (<strong>Blue</strong>) and shrink down like a health bar.</p>
+      </div>
+      <div class="step-box s2">
+        <div class="step-num">Step 2 · Early Handoff</div>
+        <div class="step-title">Finished Early?</div>
+        <p>If a dancer finishes before time runs out, the next dancer simply presses the button mid-turn. It flips color (<strong>Blue &harr; Green</strong>) and resets to a fresh full round.</p>
+      </div>
+      <div class="step-box s3">
+        <div class="step-num">Step 3 · 5s Warning</div>
+        <div class="step-title">Hit Your Freeze!</div>
+        <p>With <strong>5 seconds left</strong>, the LED bar turns <strong>Yellow</strong> and the MC calls out <em>&ldquo;Five seconds! Hit your freeze!&rdquo;</em> so the dancer can stick their ending pose.</p>
+      </div>
+      <div class="step-box s4">
+        <div class="step-num">Step 4 · Time's Up</div>
+        <div class="step-title">Switch It Up!</div>
+        <p>At 0 seconds, the strip <strong>flashes Red for 5 seconds</strong> and fires a randomized battle ending. The next dancer can press <em>during</em> the red flash to start immediately, or let it auto-sleep.</p>
+      </div>
+    </div>
+    <div class="note-strip">
+      <strong>Quick Cancel Anytime:</strong> Hold the button for <strong>1.5 seconds</strong> during an active turn or red flash to hear a low tone and shut the strip &amp; speaker right off.
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h2>Button Controls Quick Reference</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Current State</th>
+            <th>Action</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Off / Idle</strong></td>
+            <td><span class="badge">Short press</span></td>
+            <td>Starts next dancer's round (Blue or Green)</td>
+          </tr>
+          <tr>
+            <td><strong>Active Turn</strong></td>
+            <td><span class="badge">Short press</span></td>
+            <td>Early handoff: swaps dancer &amp; resets timer</td>
+          </tr>
+          <tr>
+            <td><strong>Red Flash (0s)</strong></td>
+            <td><span class="badge">Short press</span></td>
+            <td>Stops alarm &amp; starts next dancer right away</td>
+          </tr>
+          <tr>
+            <td><strong>Active / Flash</strong></td>
+            <td><span class="badge">Hold 1.5s</span></td>
+            <td>Cancels round &amp; turns strip/speaker off</td>
+          </tr>
+          <tr>
+            <td><strong>Off / Idle</strong></td>
+            <td><span class="badge">Hold 3.5s</span></td>
+            <td>Enters Voice-Guided <strong>Settings Mode</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h2>LED Strip Color Guide</h2>
+      <div class="swatch-row"><span class="swatch sw-blue"></span><span><strong>Blue Bar:</strong> Dancer 1's turn (shrinks 30 &rarr; 1 LED)</span></div>
+      <div class="swatch-row"><span class="swatch sw-green"></span><span><strong>Green Bar:</strong> Dancer 2's turn (shrinks 30 &rarr; 1 LED)</span></div>
+      <div class="swatch-row"><span class="swatch sw-yellow"></span><span><strong>Yellow Bar:</strong> Final 5 seconds — finish your move!</span></div>
+      <div class="swatch-row"><span class="swatch sw-red"></span><span><strong>Flashing Red (5s):</strong> Time's up! Press anytime to go next</span></div>
+      <div class="swatch-row"><span class="swatch sw-off"></span><span><strong>Off:</strong> Power to LEDs &amp; speaker cut to save battery</span></div>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:6px 0;">
+      <div style="font-size:8.2pt;color:#475569;font-weight:700;margin-bottom:4px;">SETTINGS MODE COLORS:</div>
+      <div class="swatch-row"><span class="swatch sw-white"></span><span><strong>White:</strong> Brightness &nbsp;|&nbsp; <span class="swatch sw-purple" style="display:inline-block;vertical-align:middle;width:12px;height:12px;"></span> <strong>Purple:</strong> Volume &nbsp;|&nbsp; <span class="swatch sw-red" style="display:inline-block;vertical-align:middle;width:12px;height:12px;"></span> <strong>2 Red:</strong> Mute</span></div>
+      <div class="swatch-row"><span class="swatch sw-cyan"></span><span><strong>Cyan:</strong> Turn Length &nbsp;|&nbsp; <span class="swatch sw-green" style="display:inline-block;vertical-align:middle;width:12px;height:12px;"></span> <strong>Green Flash:</strong> Saved!</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Built-In Hip-Hop Cypher Sound Pack</h2>
+    <div class="sfx-grid">
+      <div>
+        <strong style="font-size:8.9pt;">5 Shuffled-Deck Battle Endings</strong> <span style="font-size:8.2pt;color:#475569;">(all 5 play before any repeats!)</span>
+        <ul class="sfx-list">
+          <li><strong>Triple DJ Airhorn</strong> &rarr; <em>&ldquo;Time's up! Pass the floor!&rdquo;</em></li>
+          <li><strong>Turntable Vinyl Scratch</strong> &rarr; <em>&ldquo;Freeze! Next dancer up!&rdquo;</em></li>
+          <li><strong>Triple DJ Airhorn</strong> &rarr; <em>&ldquo;Yo, switch it up!&rdquo;</em></li>
+          <li><strong>Ringside Boxing Bell</strong> &rarr; <em>&ldquo;Round over! Tag in!&rdquo;</em></li>
+          <li><strong>Scratch + Double Airhorn</strong> &rarr; <em>&ldquo;Break it down! Next round!&rdquo;</em></li>
+        </ul>
+      </div>
+      <div>
+        <strong style="font-size:8.9pt;">Start, Handoff &amp; Warning Drops</strong>
+        <ul class="sfx-list">
+          <li><strong>Start / Handoff (3 rotating):</strong> Vinyl chirp + <em>&ldquo;Let's go!&rdquo;</em>, <em>&ldquo;Drop it!&rdquo;</em>, or <em>&ldquo;Your turn!&rdquo;</em></li>
+          <li><strong>5-Second Warning:</strong> Vinyl chirp + <em>&ldquo;Five seconds! Hit your freeze!&rdquo;</em></li>
+          <li><strong>Fallback Protection:</strong> If any audio file is ever removed, the timer cleanly falls back to synthesized chirps/buzzers.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-line">Breakdance Cypher Turn Timer · Adafruit RP2040 Prop-Maker Feather · Defaults: 60% Brightness · 100% Volume · 45s Turn</div>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <div class="page-break"></div>
+
+  <div class="hero page2-hero">
+    <div>
+      <h1>Settings, Charging &amp; Battery Safety</h1>
+      <p class="sub">Voice-Guided Menu · USB-C Charging · Garage Temperature Warnings</p>
+    </div>
+    <div class="pill">Page 2 · Setup &amp; Care</div>
+  </div>
+
+  <div class="card">
+    <h2>Voice-Guided Settings Mode (Saved Permanently)</h2>
+    <p style="margin:0 0 4px;font-size:8.6pt;color:#334155;">
+      To avoid accidental changes mid-dance, Settings Mode only opens from <strong>OFF / Idle</strong>. Hold the button for <strong>3.5 seconds</strong> until the strip glows white and the MC announces <em>&ldquo;Yo, settings mode! Brightness!&rdquo;</em> Menu voice prompts always play at a minimum 35% preview level so you can still hear them even if Mute is selected.
+    </p>
+    <div class="settings-3">
+      <div class="set-card">
+        <span class="tag tag-white">Step 1 · White Bar</span>
+        <h3>Brightness</h3>
+        <p><strong>Short press</strong> to cycle &amp; hear level:</p>
+        <ul>
+          <li><strong>20%</strong> (6 LEDs) &rarr; <strong>40%</strong> (12 LEDs)</li>
+          <li><strong>60%</strong> (18 LEDs — <em>default</em>)</li>
+          <li><strong>80%</strong> (24 LEDs) &rarr; <strong>100%</strong> (30 LEDs)</li>
+        </ul>
+        <p style="margin-top:4px;"><strong>Hold 1.5s</strong> &rarr; <em>&ldquo;Volume check!&rdquo;</em></p>
+      </div>
+      <div class="set-card">
+        <span class="tag tag-purple">Step 2 · Purple Bar</span>
+        <h3>Speaker Volume</h3>
+        <p><strong>Short press</strong> to preview live loudness:</p>
+        <ul>
+          <li><strong>Mute</strong> (2 Red LEDs — silent play)</li>
+          <li><strong>25%</strong> (7 LEDs) &rarr; <strong>50%</strong> (15 LEDs)</li>
+          <li><strong>75%</strong> (22 LEDs) &rarr; <strong>100%</strong> (30 LEDs — <em>default</em>)</li>
+        </ul>
+        <p style="margin-top:4px;"><strong>Hold 1.5s</strong> &rarr; <em>&ldquo;Round timer!&rdquo;</em></p>
+      </div>
+      <div class="set-card">
+        <span class="tag tag-cyan">Step 3 · Cyan Bar</span>
+        <h3>Turn Length</h3>
+        <p><strong>Short press</strong> to cycle round length:</p>
+        <ul>
+          <li><strong>20s</strong> (6 LEDs) &rarr; <strong>30s</strong> (12 LEDs)</li>
+          <li><strong>45s</strong> (18 LEDs — <em>default</em>)</li>
+          <li><strong>60s</strong> (24 LEDs) &rarr; <strong>90s</strong> (30 LEDs)</li>
+        </ul>
+        <p style="margin-top:4px;"><strong>Hold 1.5s</strong> &rarr; Save &amp; Exit</p>
+      </div>
+    </div>
+    <div class="note-strip">
+      <strong>Saving &amp; Auto-Save:</strong> Hold for <strong>1.5s</strong> on Step 3—or simply leave the button alone for <strong>10 seconds</strong> on any step—to flash <strong>Green</strong>, hear <em>&ldquo;Locked in! Let's go!&rdquo;</em>, and save all 3 settings to onboard flash memory (survives battery swaps &amp; power-off).
+    </div>
+  </div>
+
+  <div class="warning-box">
+    <h2>! Important Battery &amp; Garage Temperature Warnings (LiPo 3.7V)</h2>
+    <div class="warning-grid">
+      <div class="warning-item">
+        <strong>NEVER Charge Below Freezing (&lt; 32 &deg;F / 0 &deg;C):</strong>
+        Charging a lithium-polymer (LiPo) battery in freezing temperatures causes permanent internal lithium plating and creates a <strong>fire hazard</strong>. If the garage is cold, always bring the box indoors to warm up to room temperature (<strong>50&ndash;85 &deg;F / 10&ndash;30 &deg;C</strong>) before plugging in USB-C.
+      </div>
+      <div class="warning-item">
+        <strong>Avoid High Heat &amp; 24/7 Plugged-In LiPo Storage (&gt; 104 &deg;F / 40 &deg;C):</strong>
+        Keeping a LiPo battery parked at 100% charge in a hot summer garage causes swelling (&ldquo;puffing&rdquo;) and shortens lifespan. <strong>If you plan to leave the box plugged into a wall outlet full-time, open the lid and unplug/remove the LiPo battery.</strong>
+      </div>
+      <div class="warning-item">
+        <strong>Cordless vs. Wall-Power Choice:</strong>
+        The timer runs completely fine off a standard 5V USB-C phone charger with <strong>no battery attached</strong> (and delivers fuller ~3W speaker volume on 5V USB vs. ~1.4W on a 3.7V battery).
+      </div>
+      <div class="warning-item">
+        <strong>Physical &amp; Polarity Safety:</strong>
+        Keep mounting screws and sharp edges away from the soft battery pouch. Only use genuine Adafruit-polarity JST-PH LiPo packs. Stop using immediately if the battery swells, gets hot while idle, or smells sweet/chemical.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="margin-bottom:0;">
+      <h2>Charging &amp; Battery Life</h2>
+      <ul class="compact-list">
+        <li><strong>How to Charge:</strong> Plug any standard 5V USB-C cable into the side port. The built-in charger automatically tapers and stops at 4.2V.</li>
+        <li><strong>Charge Light (<code>CHG</code>):</strong> The small amber LED on the Feather stays lit while charging and turns <strong>off</strong> when full. <em>(A faint flicker with no battery connected is normal.)</em></li>
+        <li><strong>Power-Saving Shutoff:</strong> Between turns, the Feather cuts power to both the 30-LED strip and speaker amp so the 2500mAh battery lasts for weeks of daily sessions.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-bottom:0;">
+      <h2>Troubleshooting &amp; Custom Sounds</h2>
+      <ul class="compact-list">
+        <li><strong>No Sound During Rounds?</strong> Check Settings &rarr; Step 2 (Volume) to make sure it isn't set to <strong>Mute</strong> (2 red LEDs).</li>
+        <li><strong>Settings Won't Open?</strong> Make sure the strip is completely <strong>Off</strong> first, then hold for a full <strong>3.5 seconds</strong>.</li>
+        <li><strong>Updating Audio / Settings on PC:</strong> Plug into a computer via USB-C; the board mounts as <code>CIRCUITPY</code>. Custom MP3s placed in <code>/sfx</code> or <code>/voices</code> should be <strong>mono, 22,050 Hz, 64&ndash;128 kbps CBR</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-line">Keep out of rain/puddles · Do not puncture or crush battery · Print &amp; keep near garage mat or charging station</div>
+
+</div>
+</body>
+</html>

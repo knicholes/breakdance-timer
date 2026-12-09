@@ -4,9 +4,11 @@
 
 [![Breakdance Cypher Turn Timer promo — click to watch the full 48-second video](media/promo_video/promo_preview.gif)](media/promo_video/Breakdance_Timer_Promo.mp4)
 
-▶️ **[Watch the full promo video (48 s)](media/promo_video/Breakdance_Timer_Promo.mp4)** · 🧩 **[Explore the 3D assembly](https://knicholes.github.io/breakdance-timer/assembly/)** · 📄 **[User manual (PDF)](docs/Breakdance_Timer_User_Manual.pdf)**
+▶️ **[Watch the promo video (48 s)](media/promo_video/Breakdance_Timer_Promo.mp4)** · 🎬 **[Interactive 3D promo](https://knicholes.github.io/breakdance-timer/promo/)** · 🧩 **[3D assembly](https://knicholes.github.io/breakdance-timer/assembly/)** · 📄 **[User manual (PDF)](docs/Breakdance_Timer_User_Manual.pdf)**
 
 A single-button turn timer for garage breaking practice and cypher rotation. Slap the 60 mm arcade button to start a 45-second turn and a 30-LED bar counts down like a health bar: Blue for Dancer 1, Green for Dancer 2. Tap mid-turn to hand off instantly. At 5 seconds the bar goes Yellow so the dancer can hit a freeze, and at zero it flashes Red with an end-of-turn cue. Between turns it cuts power to the LEDs and amp to save battery.
+
+A hip-hop MC hypes every round: 3 rotating start drops, a "Five seconds! Hit your freeze!" callout, and 5 shuffled battle endings (airhorns, vinyl scratch, boxing bell). Hold the button 3.5 s from idle for a voice-guided settings menu (brightness, volume, turn length from 20 to 90 s), saved to flash.
 
 ## 3D Assembly View
 
@@ -33,16 +35,17 @@ Full list with screws and notes: [`hardware/bom.csv`](hardware/bom.csv).
 * `hardware/lasercut/`: 3 mm laser-cut layout (320 × 265 mm) for plywood or acrylic.
 * `hardware/bom.csv`: bill of materials, including screws.
 * `docs/ASSEMBLY.md`: printing, hole prep, mounting and wiring.
-* `docs/USER_MANUAL.md` and `docs/Breakdance_Timer_User_Manual.pdf`: operating guide, settings mode, battery safety.
+* `docs/USER_MANUAL.md`, `docs/Breakdance_Timer_User_Manual.pdf` and its editable HTML source: operating guide, settings mode, battery safety.
 * `docs/assembly/`: interactive 3D assembly page.
-* `firmware/code.py`: CircuitPython firmware for the Prop-Maker Feather.
-* `media/promo_video/`: promo video, preview GIF and script. `media/audio/`: sound cues.
+* `firmware/`: mirrors the `CIRCUITPY` drive: `code.py`, `lib/neopixel.mpy`, `airhorn.mp3`, `sfx/` (9 battle sounds) and `voices/` (18 menu prompts).
+* `docs/promo/`: interactive Three.js promo with the mastered soundtrack.
+* `media/promo_video/`: promo video, poster, preview GIF and script.
 
 ## Quick Start
 
 1. Print `hardware/cad/enclosure_body_v2_PRINT.stl` and `enclosure_lid_PRINT.stl`, or laser-cut the SVG.
 2. Mount and wire the parts following [`docs/ASSEMBLY.md`](docs/ASSEMBLY.md). The LED strip exits the bottom wall.
-3. Install CircuitPython and `neopixel.mpy` on the Feather, then copy `firmware/code.py` to the `CIRCUITPY` drive.
+3. Install CircuitPython 10.x on the Feather, then copy **everything in `firmware/`** to the `CIRCUITPY` drive ([details](firmware/README.md)).
 
 ## License
 

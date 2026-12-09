@@ -60,7 +60,7 @@ The `5V` terminal stays off until firmware sets `EXTERNAL_POWER` (GPIO23) high. 
 ## 6. Close Up
 Fit the lid (its lip locates it inside the body) and fasten with 4 × M3 × 10 flat-head screws.
 
-## 7. Load CircuitPython Firmware
-1. Flash CircuitPython onto the RP2040 Prop-Maker Feather and copy `neopixel.mpy` into `/lib`.
-2. Copy `firmware/code.py` to the `CIRCUITPY` drive root.
-3. Optional: add a mono (22.05 or 44.1 kHz, 64–128 kbps) `airhorn.mp3` to `CIRCUITPY` for a custom end-of-turn sound.
+## 7. Load the Firmware
+1. Install CircuitPython 10.x for the Adafruit RP2040 Prop-Maker Feather: double-tap reset and drag the `.uf2` onto the `RPI-RP2` drive.
+2. Copy **everything in `firmware/`** to the `CIRCUITPY` drive: `code.py`, `lib/neopixel.mpy`, `airhorn.mp3`, `sfx/` and `voices/`. See [`firmware/README.md`](../firmware/README.md).
+3. Press the button. You should hear a start drop and see a blue bar. Hold 3.5 s from idle to check the voice-guided settings menu.
