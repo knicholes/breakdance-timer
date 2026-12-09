@@ -5,6 +5,9 @@
 * **Laser Cut (3.0 mm Baltic Birch or Cast Acrylic):** Cut `hardware/lasercut/breakdance_timer_lasercut_3mm.svg` at 1:1 scale. Glue the 5 front/side/top/bottom walls together, stack the eight 12x12 mm blocks into four 2-layer corner blocks inside the back corners, and fasten the back lid with M3 screws.
 
 ## 2. Wire the Electronics
+
+> **Tip:** All `-ND` part numbers below are DigiKey SKUs (`hardware/bom.csv`) and can be ordered together in one batch by copy-pasting the quick-add list in `README.md`.
+
 1. **LED Strip (`1597-1672-ND`):** Snip the plastic plug off the input end of the Grove WS2813 strip and clamp into the Prop-Maker screw terminals:
    * **Red (`5V`)** -> `5V`
    * **Black (`GND`)** -> `G`
